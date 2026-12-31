@@ -1,0 +1,314 @@
+{
+ "format": "doppler-music",
+ "kind": "show",
+ "v": 1,
+ "title": "Machine Yard",
+ "author": "",
+ "space": {
+  "sun": 0.75,
+  "sunColor": "#ffe3c4",
+  "az": 305,
+  "el": 27,
+  "amb": 0.5,
+  "fog": 24,
+  "fogColor": "#a39d95",
+  "perim": 14,
+  "roof": false,
+  "temp": 20,
+  "hum": 50,
+  "vol": 70,
+  "volt": 0,
+  "tune": 0
+ },
+ "listener": {
+  "mode": "area",
+  "x": 0,
+  "z": 20,
+  "w": 34,
+  "d": 16,
+  "h": 1.7,
+  "dir": 0
+ },
+ "systems": [
+  {
+   "id": "m2n2gvdn",
+   "type": 1,
+   "name": "Low propeller",
+   "rpm": 42,
+   "dir": 1,
+   "accel": 6,
+   "pulley": 0.6,
+   "swing": true,
+   "poles": [
+    {
+     "id": "p2n2gvdo",
+     "x": -13,
+     "z": 2,
+     "h": 8,
+     "mast": "truss",
+     "lamp": {
+      "on": true,
+      "color": "#ffb36b",
+      "power": 700,
+      "pan": 140,
+      "tilt": -30,
+      "beam": 50
+     }
+    }
+   ],
+   "speakers": [
+    {
+     "id": "s2n2gvdq",
+     "wave": 2,
+     "freq": 110,
+     "level": 88,
+     "cord": 8,
+     "phase": 0,
+     "color": "#d3281b",
+     "mute": false
+    },
+    {
+     "id": "s2n2gvdr",
+     "wave": 1,
+     "freq": 165,
+     "level": 92,
+     "cord": 6,
+     "phase": 0,
+     "color": "#d3281b",
+     "mute": false
+    }
+   ]
+  },
+  {
+   "id": "m2n2gvds",
+   "type": 2,
+   "name": "Cable car",
+   "rpm": 330,
+   "dir": 1,
+   "accel": 5,
+   "pulley": 0.7,
+   "swing": true,
+   "poles": [
+    {
+     "id": "p2n2gwdt",
+     "x": 4,
+     "z": -10,
+     "h": 5,
+     "mast": "truss",
+     "lamp": {
+      "on": false,
+      "color": "#ffd9a8",
+      "power": 400,
+      "pan": 180,
+      "tilt": -35,
+      "beam": 40
+     }
+    },
+    {
+     "id": "p2n2gwdu",
+     "x": 40,
+     "z": 5,
+     "h": 9,
+     "mast": "post",
+     "lamp": {
+      "on": true,
+      "color": "#fff0dc",
+      "power": 500,
+      "pan": 250,
+      "tilt": -30,
+      "beam": 35
+     }
+    }
+   ],
+   "speakers": [
+    {
+     "id": "s2n2gwdw",
+     "wave": 1,
+     "freq": 440,
+     "level": 96,
+     "cord": 2,
+     "phase": 0,
+     "color": "#d3281b",
+     "mute": false
+    }
+   ]
+  },
+  {
+   "id": "m2n2gwdx",
+   "type": 3,
+   "name": "Circuit",
+   "rpm": 260,
+   "dir": 1,
+   "accel": 8,
+   "pulley": 0.9,
+   "swing": true,
+   "poles": [
+    {
+     "id": "p2n2gwdy",
+     "x": -38,
+     "z": -30,
+     "h": 9,
+     "mast": "truss",
+     "lamp": {
+      "on": false,
+      "color": "#ffd9a8",
+      "power": 400,
+      "pan": 180,
+      "tilt": -35,
+      "beam": 40
+     }
+    },
+    {
+     "id": "p2n2gwdz",
+     "x": 22,
+     "z": -34,
+     "h": 7,
+     "mast": "post",
+     "lamp": {
+      "on": false,
+      "color": "#ffd9a8",
+      "power": 400,
+      "pan": 180,
+      "tilt": -35,
+      "beam": 40
+     }
+    },
+    {
+     "id": "p2n2gwe0",
+     "x": 30,
+     "z": -18,
+     "h": 6,
+     "mast": "post",
+     "lamp": {
+      "on": false,
+      "color": "#ffd9a8",
+      "power": 400,
+      "pan": 180,
+      "tilt": -35,
+      "beam": 40
+     }
+    },
+    {
+     "id": "p2n2gwe1",
+     "x": -6,
+     "z": -22,
+     "h": 10,
+     "mast": "post",
+     "lamp": {
+      "on": true,
+      "color": "#ff5a3c",
+      "power": 900,
+      "pan": 200,
+      "tilt": -25,
+      "beam": 60
+     }
+    },
+    {
+     "id": "p2n2gwe2",
+     "x": -34,
+     "z": -12,
+     "h": 7,
+     "mast": "post",
+     "lamp": {
+      "on": false,
+      "color": "#ffd9a8",
+      "power": 400,
+      "pan": 180,
+      "tilt": -35,
+      "beam": 40
+     }
+    }
+   ],
+   "speakers": [
+    {
+     "id": "s2n2gwe4",
+     "wave": 0,
+     "freq": 329.63,
+     "level": 100,
+     "cord": 2.5,
+     "phase": 0,
+     "color": "#d3281b",
+     "mute": false
+    },
+    {
+     "id": "s2n2gwe5",
+     "wave": 1,
+     "freq": 659.26,
+     "level": 96,
+     "cord": 1.5,
+     "phase": 0,
+     "color": "#d3281b",
+     "mute": false
+    }
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": "b2n2gwe6",
+   "kind": "wall",
+   "x": 19,
+   "z": 7,
+   "y": 0,
+   "w": 12,
+   "h": 5.5,
+   "d": 0.8,
+   "rot": 24
+  },
+  {
+   "id": "b2n2gwe7",
+   "kind": "block",
+   "x": -30,
+   "z": 14,
+   "y": 0,
+   "w": 5,
+   "h": 5,
+   "d": 5,
+   "rot": 12
+  },
+  {
+   "id": "b2n2gwe8",
+   "kind": "block",
+   "x": 25,
+   "z": 24,
+   "y": 0,
+   "w": 7,
+   "h": 3,
+   "d": 4,
+   "rot": -20
+  },
+  {
+   "id": "b2n2gwe9",
+   "kind": "wall",
+   "x": -24,
+   "z": -4,
+   "y": 0,
+   "w": 0.8,
+   "h": 9,
+   "d": 12,
+   "rot": 8
+  },
+  {
+   "id": "b2n2gwea",
+   "kind": "block",
+   "x": 34,
+   "z": -28,
+   "y": 0,
+   "w": 8,
+   "h": 11,
+   "d": 8,
+   "rot": 0
+  },
+  {
+   "id": "b2n2gweb",
+   "kind": "block",
+   "x": -42,
+   "z": 34,
+   "y": 0,
+   "w": 9,
+   "h": 7,
+   "d": 6,
+   "rot": 0
+  }
+ ]
+}

@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppler Music</title>
+<meta name="claude:search" content="Instrument and concert hall for composing doppler music: speakers tied to motors that spin or ride belts between poles in a brutalist concrete yard of 100 × 100 m. Compose on a top-down map or start from a random piece, try it with TEST, then walk it in first person with binaural audio in SHOW. Virtual sound installation, spatial synthesizer, Doppler effect simulator.">
+<link rel="icon" href="ahc.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Noto+Sans:wdth,wght@62.5..100,400..700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{--slab:#cbc9c4;--slab2:#bab8b2;--ink:#171614;--mute:#4d4a45;--lime:#faf8f2;--red:#d3281b;--concrete:none}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#3a3835;color:var(--ink);color-scheme:only light;font:16px/1.4 "Barlow Semi Condensed","Arial Narrow",sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:50;background:var(--ink);color:var(--lime);padding:12px 18px;max-width:min(560px,92vw);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ============================== MENÚ ============================== -->
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:#45423e;color:var(--lime);overflow:auto}
+#bg{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}#bg.in{opacity:1}
+#menu>*:not(#bg){position:relative}
+#menu h1{padding:clamp(14px,2.4vw,34px) clamp(16px,2.6vw,40px) 0;font:850 min(20.5vw,40vh)/.76 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 100,"wght" 850;mix-blend-mode:normal}
+#menu h1 div{display:flex;white-space:nowrap}#w1{font-size:1em}#w2{font-size:.56em;margin-top:.12em}
+.slabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0 3px 3px;margin-top:auto}
+.slabs button{display:flex;flex-direction:column;justify-content:space-between;gap:26px;text-align:left;padding:18px clamp(14px,1.8vw,26px) 20px;min-height:148px;color:var(--ink);background:linear-gradient(#ffffff4d,#ffffff1f),var(--concrete) 0 0/360px,var(--slab)}
+.slabs button:nth-child(2){background-position:0 0,120px 60px}.slabs button:nth-child(3){background-position:0 0,240px 140px}.slabs button:nth-child(4){background-position:0 0,60px 220px}
+.slabs button:hover{background-color:var(--lime);filter:brightness(1.13)}.slabs button:active{translate:0 2px}
+.slabs b{font:750 clamp(18px,1.55vw,25px)/1.02 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 88,"wght" 750}.slabs span{font-weight:500;max-width:34ch;line-height:1.3}
+.low{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:12px clamp(16px,2.6vw,40px);background:var(--ink)}.low button{min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:500}.low button:hover{text-decoration-thickness:3px}.low .by{margin-left:auto;font:500 19px/1.3 "Noto Sans","Arial Narrow",sans-serif;font-stretch:62.5%}
+@media(max-width:1000px){.slabs{grid-template-columns:repeat(2,minmax(0,1fr))}.slabs button{min-height:118px}}
+@media(max-width:720px){.slabs{grid-template-columns:1fr}.slabs button{min-height:0;gap:6px;padding-block:16px}.low .by{margin:0;font-size:min(18px,4.1vw)}}
+</style>
+<main id="menu">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <h1 aria-label="Doppler Music"><div id="w1"></div><div id="w2"></div></h1>
+  <nav class="slabs" aria-label="Menu">
+    <button id="empty"><b>COMPOSER EMPTY</b><span>Start a piece in an empty concrete yard.</span></button>
+    <button id="random"><b>RANDOM</b><span>Start from a random piece and make it yours.</span></button>
+    <button id="session"><b>COMPOSER OPEN SESSION</b><span>Continue a session you saved on your computer.</span></button>
+    <button id="oshow"><b>OPEN SHOW</b><span>Enter and listen to a file a composer sent you.</span></button>
+  </nav>
+  <div class="low"><button id="recover" hidden>Recover last session</button><button id="demo">Listen to the example piece</button><button id="demoedit">Open it in the composer</button><p class="by">A sonic compositional framework by Ɇ₥łⱠłØ ₥₳ⱤӾ (p)2026</p></div>
+</main>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<!-- ============================== COMPOSER ============================== -->
+<style>
+#app{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 336px}
+.bar{grid-column:1/-1;display:flex;align-items:stretch;background:var(--ink);color:var(--lime);height:54px;z-index:3}
+.bar button{padding:0 15px;font-weight:600;white-space:nowrap}.bar button:not(:disabled):hover{background:#37342f}
+#home{font:850 17px/.86 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 80,"wght" 850;text-align:left}
+#title{flex:1 1 140px;max-width:340px;background:none;border:0;border-left:1px solid #46433d;padding:0 16px;font-weight:600;font-size:18px;color:var(--lime)}#title:focus{outline-offset:-3px}
+.bar .sp{flex:1}#test{min-width:112px;background:var(--lime);color:var(--ink);font-size:17px;font-weight:700}#test:hover:not(:disabled){background:#fff}#test.on,#test.on:hover{background:var(--red);color:#fff}
+#goshow{min-width:112px;font-size:17px;font-weight:700;background:var(--concrete) 0 0/260px,var(--slab);color:var(--ink)}#goshow:hover:not(:disabled){filter:brightness(1.15);background-color:var(--slab)}
+.stage{position:relative;overflow:hidden}#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px}
+.tools{position:absolute;left:14px;top:14px;display:flex;gap:2px}.tools button{background:var(--ink);color:var(--lime);height:40px;min-width:40px;padding:0 12px;font-weight:600}.tools button:hover{background:#37342f}
+#faders{position:absolute;left:14px;top:68px;display:flex;gap:2px}.lever{width:96px;background:var(--ink);color:var(--lime);padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center}.lever label{font-weight:600}#voltv,#tunev{white-space:nowrap;font:750 21px/1.3 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 70,"wght" 750}
+.slot{position:relative;height:min(270px,38vh);width:100%;margin:6px 0}.slot i{position:absolute;right:4px;translate:0 -50%;font-style:normal;font-size:14px;color:#c9c6be}.slot i:nth-child(1){top:17px}.slot i:nth-child(2){top:50%}.slot i:nth-child(3){top:calc(100% - 17px)}
+#faders input{position:absolute;left:0;top:0;width:52px;height:100%;writing-mode:vertical-lr;direction:rtl;touch-action:none;background:linear-gradient(#8a8780,#8a8780) 50% 50%/44px 2px no-repeat,linear-gradient(90deg,#000 0 7px,#5a5751 7px 10px) 50% 0/10px 100% no-repeat;cursor:grab}#faders input:active{cursor:grabbing}
+#faders input::-webkit-slider-runnable-track{background:none;width:52px;height:100%}#faders input::-moz-range-track{background:none;width:52px}
+#faders input::-webkit-slider-thumb{width:48px;height:34px;margin:0 2px;border:2px solid var(--ink);background:linear-gradient(#e2e1de 0 5px,#a9a8a5 5px 13px,var(--ink) 13px 17px,#a9a8a5 17px 25px,#6d6c69 25px)}#faders input::-moz-range-thumb{width:44px;height:30px;border:2px solid var(--ink);background:linear-gradient(#e2e1de 0 5px,#a9a8a5 5px 13px,var(--ink) 13px 17px,#a9a8a5 17px 25px,#6d6c69 25px)}
+#faders .live input::-webkit-slider-thumb{background:linear-gradient(#f06a5c 0 5px,var(--red) 5px 13px,var(--lime) 13px 17px,var(--red) 17px 25px,#8f1a11 25px)}#faders .live input::-moz-range-thumb{background:linear-gradient(#f06a5c 0 5px,var(--red) 5px 13px,var(--lime) 13px 17px,var(--red) 17px 25px,#8f1a11 25px)}
+#volt0,#tune0{width:100%;min-height:36px;font-weight:600;background:#37342f}#volt0:hover:not(:disabled),#tune0:hover:not(:disabled){background:var(--lime);color:var(--ink)}
+@media(max-height:560px),(max-width:760px){.slot{height:150px}}
+@media(max-width:760px){.lever{width:70px;padding-inline:5px}.lever label{font-size:15px}.slot i{display:none}#voltv,#tunev{font-size:17px}#faders input{left:4px}.lever button{font-size:14px}}
+#coord{position:absolute;right:12px;bottom:10px;background:var(--ink);color:var(--lime);padding:3px 9px;font-size:14px;pointer-events:none}#coord:empty{display:none}
+#hint{position:absolute;left:50%;top:14px;translate:-50% 0;background:var(--lime);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;font-weight:600;max-width:94%;z-index:2}#hint button{background:var(--ink);color:var(--lime);padding:7px 12px;white-space:nowrap}
+#ctx{position:absolute;z-index:4;background:var(--ink);color:var(--lime);width:264px;padding:6px}#ctx button{display:flex;flex-direction:column;width:100%;text-align:left;padding:8px 12px}#ctx button:hover,#ctx button:focus-visible{background:var(--lime);color:var(--ink);outline:0}#ctx b{font-weight:600}#ctx small{font-size:14px;opacity:.75}#ctx hr{border:0;border-top:1px solid #4a4741;margin:6px 0}
+#meters{background:var(--ink);color:var(--lime);max-height:44%;overflow:auto;padding:8px 18px 12px;flex:none}#meters table{border-collapse:collapse;font-size:15px;width:100%}#meters td,#meters th{text-align:right;padding:2px 0 2px 10px;font-weight:500;white-space:nowrap}#meters th{color:#b9b5ab;font-size:14px;font-weight:400}#meters td:first-child,#meters th:first-child{text-align:left;padding-left:0}#meters td:first-child{white-space:normal;line-height:1.15}#meters .occ .name::after{content:" blocked";color:#b9b5ab}
+#walk{color:#c9c6be;font-size:14px;margin-top:6px}
+aside{background:linear-gradient(#ffffff5e,#ffffff5e),var(--concrete) 0 0/420px,var(--slab);display:flex;flex-direction:column;min-height:0;border-left:3px solid var(--ink)}#panel{overflow:auto;flex:1;padding-bottom:32px;scrollbar-color:var(--ink) transparent;scrollbar-width:thin}#grip{display:none}
+#panel header{padding:16px 18px 12px}#panel h2{font:750 25px/1.02 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 82,"wght" 750;overflow-wrap:anywhere}#panel header p{color:var(--mute);margin-top:4px}
+.acts{display:flex;gap:3px;margin-top:12px}.acts button,.wide{flex:1;background:var(--ink);color:var(--lime);min-height:36px;font-weight:600;width:100%}.acts button:hover:not(:disabled),.wide:hover:not(:disabled){background:#37342f}
+#panel details,#panel>.f{border-top:2px solid var(--ink);padding:0 18px}#panel>.f{padding-block:10px}#panel details[open]{padding-bottom:14px}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:10px 0;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-weight:500}details[open]>summary::after{content:"−"}
+.f{display:block;margin-bottom:10px;font-weight:500}.f>label,.f>.lab{display:flex;justify-content:space-between;gap:10px}.f output{color:var(--mute);text-align:right}.f.line{display:flex;justify-content:space-between;align-items:center;min-height:34px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:12px;align-items:center}.n{display:flex;align-items:center;background:#ffffff80;border-bottom:2px solid var(--ink);padding:0 6px;height:32px}.n input{flex:1;width:100%;border:0;background:none;text-align:right;padding:0;font-weight:600;appearance:textfield;-moz-appearance:textfield}.n input::-webkit-inner-spin-button{display:none}.n input:focus{outline:0}.n:focus-within{background:#fff;outline:2px solid var(--red)}.n i{font-style:normal;color:var(--mute);margin-left:4px}
+input[type=range]{appearance:none;-webkit-appearance:none;background:none;width:100%;height:34px;margin:0;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--ink) var(--p),#8a8780 var(--p))}input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--ink) var(--p),#8a8780 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:26px;margin-top:-11px;background:linear-gradient(90deg,var(--ink) 6px,var(--lime) 6px 8px,var(--ink) 8px)}input[type=range]::-moz-range-thumb{border:0;border-radius:0;width:14px;height:26px;background:linear-gradient(90deg,var(--ink) 6px,var(--lime) 6px 8px,var(--ink) 8px)}
+input[type=color]{width:64px;height:30px;border:2px solid var(--ink);padding:0;background:none;cursor:pointer}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:0}input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);margin:0}
+.f input[type=text]{display:block;width:100%;height:36px;border:0;border-bottom:2px solid var(--ink);background:#ffffff80;padding:0 10px;font-weight:600;margin-top:3px}
+.seg{display:flex;gap:2px;margin-top:4px}.seg button{flex:1 1 auto;min-height:34px;padding:0 5px;background:#ffffff80;font-weight:600;font-size:15px}.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--lime)}.seg button:hover:not([aria-pressed=true]),.chips button:hover:not([aria-pressed=true]){background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:12px}.chips button{min-width:38px;height:34px;padding:0 10px;background:#ffffff80;font-weight:600}
+.note{color:var(--mute);font-size:15px;line-height:1.35}.note span,.warn span{display:block;margin-top:4px}.warn{background:var(--red);color:#fff;padding:10px 18px;font-weight:600;line-height:1.3}
+fieldset{border:0;margin:0 0 14px;padding:0}fieldset+fieldset{border-top:1px solid #7d7a73;padding-top:8px}legend{float:left;width:100%;font-weight:700;padding:0 0 6px;display:flex;align-items:center;gap:8px}legend+*{clear:both}.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.txt{text-decoration:underline;text-underline-offset:3px;font-weight:500;min-height:30px}
+.list{max-height:226px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}.list button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:6px 8px;text-align:left;font-weight:600;background:#ffffff59;margin-bottom:2px}.list button:hover{background:#fff}.list span+span{font-weight:400;color:var(--mute);white-space:nowrap}
+.ac{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}.ac th,.ac td{text-align:right;padding:3px 0;border-bottom:1px solid #8a8780;font-weight:500}.ac :is(th,td):first-child{text-align:left}
+@media(max-width:900px){.bar{overflow-x:auto}.bar .sp{display:none}#title{flex:0 0 140px}.bar button{flex:none}}
+@media(max-width:760px){#app{grid-template:auto minmax(0,1fr) 46px/minmax(0,1fr);transition:grid-template-rows .2s}#app.sheet{grid-template-rows:auto minmax(0,1fr) 48vh}aside{border-left:0;border-top:3px solid var(--ink)}#grip{display:block;min-height:43px;font-weight:700;background:var(--ink);color:var(--lime)}#coord{display:none}.tools button{height:44px}}
+</style>
+<div id="app" hidden>
+  <div class="bar"><button id="home" aria-label="Back to menu">DOPPLER<br>MUSIC</button><input id="title" aria-label="Piece title" maxlength="80" spellcheck="false"><button id="undo">Undo</button><button id="redo">Redo</button><span class="sp"></span><button id="shuffle">Random</button><button id="open">Open</button><button id="save">Save session</button><button id="export">Export show</button><button id="test" aria-pressed="false">TEST</button><button id="goshow">SHOW</button></div>
+  <div class="stage">
+    <canvas id="map" tabindex="0" aria-label="Map of the yard, 100 by 100 meters"></canvas>
+    <div class="tools"><button id="add">Add</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit all</button></div>
+    <div id="faders">
+      <div class="lever"><label for="volt">Voltage</label><output id="voltv" for="volt">0%</output><div class="slot"><i>+100</i><i>0</i><i>−100</i><input type="range" id="volt" min="-100" max="100" step="1" value="0" title="Speeds up or slows down every motor at once"></div><button id="volt0" aria-label="Voltage back to 0">Back to 0</button></div>
+      <div class="lever"><label for="tune">Frequency</label><output id="tunev" for="tune">0 st</output><div class="slot"><i>+24</i><i>0</i><i>−24</i><input type="range" id="tune" min="-24" max="24" step="0.1" value="0" title="Raises or lowers the frequency of every speaker at once, in semitones"></div><button id="tune0" aria-label="Frequency back to 0">Back to 0</button></div>
+    </div>
+    <div id="hint" hidden></div><div id="ctx" role="menu" hidden></div><output id="coord"></output>
+  </div>
+  <aside><button id="grip">Settings</button><div id="meters" hidden><table><thead><tr><th>Speaker</th><th>Emits Hz</th><th>Heard Hz</th><th>Cents</th><th>m/s</th></tr></thead><tbody id="mrows"></tbody></table><p id="walk"></p></div><div id="panel"></div></aside>
+</div>
+
+<!-- ============================== SHOW ============================== -->
+<style>
+#show{position:fixed;inset:0;background:#1b1a18;color:var(--lime)}#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#veil{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:clamp(20px,4vw,56px);background:linear-gradient(transparent 20%,#171614e6);transition:opacity .6s;z-index:2}#veil.out{opacity:0;pointer-events:none}
+#stitle{font:850 clamp(40px,9vw,132px)/.84 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 84,"wght" 850;overflow-wrap:anywhere;text-wrap:balance}#sauthor{font-size:22px;font-weight:600}#sauthor:empty{display:none}#veil p{max-width:60ch;font-weight:500}
+#veil .go{display:flex;gap:3px;margin-top:6px}#veil .go button{min-height:54px;padding:0 30px;font-weight:700;font-size:19px;background:var(--ink)}#enter{background:var(--lime)!important;color:var(--ink)}
+#hud{position:absolute;right:14px;top:14px;display:flex;gap:2px;transition:opacity .8s}#hud button{background:var(--ink);padding:0 14px;height:40px;font-weight:600}#hud.idle{opacity:0}#hud:focus-within{opacity:1}
+#pad{position:absolute;left:18px;bottom:22px;display:none;grid-template:repeat(2,58px)/repeat(3,58px);gap:3px}#pad button{background:#171614b3;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}@media(pointer:coarse){#pad{display:grid}}
+</style>
+<div id="show" hidden>
+  <canvas id="stage" aria-label="First-person installation"></canvas>
+  <div id="hud"><button id="fullb">Full screen</button><button id="exit">Exit</button></div>
+  <div id="pad"><button data-v="0,1" style="grid-column:2" aria-label="Forward">▲</button><button data-v="-1,0" style="grid-row:2" aria-label="Left">◀</button><button data-v="0,-1" style="grid-row:2" aria-label="Back">▼</button><button data-v="1,0" style="grid-row:2" aria-label="Right">▶</button></div>
+  <div id="veil"><h2 id="stitle"></h2><p id="sauthor"></p><p id="smode"></p><p>Put on your headphones.</p><p id="sload" role="status"></p><div class="go"><button id="enter" hidden>Enter</button><button id="sback">Back</button></div></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+/* ============================================================================
+   DOPPLER CORE — motor físico y acústico.
+   Esta función se ejecuta dentro de un AudioWorklet (y en el hilo principal
+   sólo para las utilidades geométricas), por eso no usa nada externo.
+
+   · Movimiento: péndulo cónico (1 pole) y cuerda con masa + arrastre (correas).
+   · Doppler: NO se aplica una fórmula de pitch. Para cada camino se resuelve el
+     tiempo de emisión  t - te = |x_oyente(t) - x_altavoz(te)| / c  y se lee la
+     fase del oscilador en te. De ahí sale f' = f (c + v_oyente)/(c + v_fuente).
+   · Reflexiones: fuentes imagen de 1er y 2º orden, cada una con su Doppler.
+   · Oclusión: difracción de Maekawa / Kurze-Anderson por 4 bandas.
+   · Aire: ISO 9613-1. Hormigón: alfa tabulado, scattering 0.01.
+   · Sala: red de retardos (FDN) con RT60 de Eyring.
+   · Binaural: cabeza esférica de Woodworth + sombra de Brown-Duda.
+   ========================================================================== */
+function dopplerCore(fs) {
+  'use strict';
+  const B = 32, DT = B / fs, G = 9.81, TAU = Math.PI * 2;
+  const HIST = 8192, HM = HIST - 1;
+  const BANDS = [175, 700, 2600, 9000];          // centros de banda (Hz)
+  const XOVER = [350, 1400, 5000];               // cruces
+  const ALPHA = [0.02, 0.03, 0.035, 0.07];       // absorción, hormigón visto rugoso
+  const SCATTER = 0.01;
+  const MAXMACH = 0.85, HEAD = 0.0875, HUB = 0.35, SPK_R = 0.32;
+  const REFL = ALPHA.map(a => Math.sqrt((1 - a) * (1 - SCATTER)));
+  const SLOTS = 14;
+
+  // ---------------------------------------------------------------- utilidades
+  const speedOfSound = T => 331.3 * Math.sqrt(1 + T / 273.15);
+
+  // Atenuación del aire en dB/m, ISO 9613-1 (1 atm)
+  function airAlpha(f, Tc, rh) {
+    const T = Tc + 273.15, T0 = 293.15, T01 = 273.16;
+    const psat = Math.pow(10, -6.8346 * Math.pow(T01 / T, 1.261) + 4.6151);
+    const h = rh * psat;
+    const frO = 24 + 4.04e4 * h * (0.02 + h) / (0.391 + h);
+    const frN = Math.pow(T / T0, -0.5) * (9 + 280 * h * Math.exp(-4.170 * (Math.pow(T / T0, -1 / 3) - 1)));
+    return 8.686 * f * f * (1.84e-11 * Math.sqrt(T / T0) + Math.pow(T / T0, -2.5) *
+      (0.01275 * Math.exp(-2239.1 / T) / (frO + f * f / frO) + 0.1068 * Math.exp(-3352 / T) / (frN + f * f / frN)));
+  }
+
+  // Equilibrio del péndulo cónico: w²(r0 + L sin a) cos a = g sin a
+  function conePose(L, w, top) {
+    let lo = 0, hi = Math.PI / 2;
+    for (let i = 0; i < 26; i++) {
+      const a = (lo + hi) / 2;
+      if (w * w * (HUB + L * Math.sin(a)) * Math.cos(a) > G * Math.sin(a)) lo = a; else hi = a;
+    }
+    return coneAt(L, lo, top);
+  }
+  function coneAt(L, a, top) {
+    let r = HUB + L * Math.sin(a), y = top - L * Math.cos(a);
+    if (y < SPK_R) { y = SPK_R; r = HUB + Math.sqrt(Math.max(0, L * L - (top - y) * (top - y))); }
+    return { a, r, y };
+  }
+
+  // Correa cerrada alrededor de poleas iguales de radio R. pts: [{x,z,y}]
+  function beltPath(pts, R) {
+    const n = pts.length, sg = [], th = [], segs = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      const cr = (b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x);
+      sg.push(n === 2 || cr >= -1e-9 ? 1 : -1);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n], D = Math.max(1e-3, Math.hypot(b.x - a.x, b.z - a.z));
+      const s = Math.max(-0.99, Math.min(0.99, (sg[i] - sg[(i + 1) % n]) * R / D));
+      th.push(Math.atan2(b.z - a.z, b.x - a.x) + Math.asin(s));
+    }
+    let len = 0;
+    const add = s => { s.s0 = len; len += s.len; segs.push(s); };
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n], s = sg[i], s2 = sg[(i + 1) % n], tin = th[(i + n - 1) % n], t = th[i];
+      let turn = ((s * (t - tin)) % TAU + TAU) % TAU;
+      if (turn > 1.8 * Math.PI) turn = 0;
+      add({ arc: 1, i, x: p.x, z: p.z, y: p.y, a0: tin - s * Math.PI / 2, da: s * turn, R, len: Math.max(1e-6, R * turn) });
+      const nx = Math.sin(t), nz = -Math.cos(t);
+      const A = [p.x + nx * s * R, p.y, p.z + nz * s * R], Z = [q.x + nx * s2 * R, q.y, q.z + nz * s2 * R];
+      add({ arc: 0, i, a: A, b: Z, len: Math.max(1e-6, Math.hypot(Z[0] - A[0], Z[1] - A[1], Z[2] - A[2])) });
+    }
+    return { len, segs, sg };
+  }
+  function beltAt(path, s, out) {
+    s = ((s % path.len) + path.len) % path.len;
+    const S = path.segs; let g = S[S.length - 1];
+    for (let i = 0; i < S.length; i++) if (s < S[i].s0 + S[i].len) { g = S[i]; break; }
+    const t = Math.min(1, (s - g.s0) / g.len);
+    if (g.arc) { const a = g.a0 + g.da * t; out[0] = g.x + g.R * Math.cos(a); out[1] = g.y; out[2] = g.z + g.R * Math.sin(a); }
+    else { out[0] = g.a[0] + (g.b[0] - g.a[0]) * t; out[1] = g.a[1] + (g.b[1] - g.a[1]) * t; out[2] = g.a[2] + (g.b[2] - g.a[2]) * t; }
+    return out;
+  }
+
+  // ------------------------------------------------------------- osciladores
+  const TBL = 8192, SIN = new Float32Array(TBL + 1);
+  for (let i = 0; i <= TBL; i++) SIN[i] = Math.sin(TAU * i / TBL);
+  // corrección PolyBLEP de un salto en fase 0 (evita aliasing)
+  function blep(t, dt) {
+    if (t < dt) { t /= dt; return t + t - t * t - 1; }
+    if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+    return 0;
+  }
+  // Suman en `o` B muestras del oscilador, de la fase p0 a p1 (ciclos). RMS igual en todas las ondas.
+  function genSin(o, p, dp, amp) {
+    const S = SIN;
+    for (let i = 0; i < 32; i++) { if (p >= 1) p -= 1; const x = p * 8192, k = x | 0, s = S[k]; o[i] += (s + (S[k + 1] - s) * (x - k)) * amp; p += dp; }
+  }
+  function genTri(o, p, dp, amp) {
+    amp *= 1.2247;
+    for (let i = 0; i < 32; i++) { if (p >= 1) p -= 1; o[i] += (p < 0.25 ? 4 * p : p < 0.75 ? 2 - 4 * p : 4 * p - 4) * amp; p += dp; }
+  }
+  function genSaw(o, p, dp, amp) {
+    amp *= 1.2247;
+    for (let i = 0; i < 32; i++) { if (p >= 1) p -= 1; o[i] += (2 * p - 1 - blep(p, dp)) * amp; p += dp; }
+  }
+  function genSqr(o, p, dp, amp) {
+    amp *= 0.7071;
+    for (let i = 0; i < 32; i++) { if (p >= 1) p -= 1; let q = p + 0.5; if (q >= 1) q -= 1; o[i] += ((p < 0.5 ? 1 : -1) + blep(p, dp) - blep(q, dp)) * amp; p += dp; }
+  }
+  const GEN = [genSin, genTri, genSaw, genSqr];
+  function gen(o, wave, p0, p1, amp) {
+    const dp = (p1 - p0) / B; if (!(dp > 1e-9 && dp < 0.45)) return;   // por encima de Nyquist no se oye
+    let p = p0 + dp; p -= Math.floor(p); GEN[wave](o, p, dp, amp);
+  }
+
+  // ------------------------------------------------------------------- motor
+  class Engine {
+    constructor() {
+      this.tick = 0; this.sys = []; this.spk = []; this.faces = []; this.pairs = []; this.blocks = [];
+      this.c = 343.2; this.air = [0, 0, 0, 0]; this.vol = 0; this.volT = 0; this.lim = 1; this.geomKey = '';
+      this.L = { x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 }; this.Lm = { ...this.L }; this.Lt = { ...this.L }; this.Lset = false;
+      this.tmp = new Float32Array(B); this.bl = new Float32Array(B); this.br = new Float32Array(B);
+      this.mic = [new Float32Array(B), new Float32Array(B), new Float32Array(B), new Float32Array(B)];
+      this.bandA = XOVER.map(f => 1 - Math.exp(-TAU * f / fs));
+      this.head = BANDS.map(f => TAU * f * HEAD / (2 * 343));
+      this.pos = B; this.run = false;
+      const q = fs / 48000;
+      this.fdn = [1777, 2137, 2593, 2999, 3467, 3907, 4297, 4663].map(d => ({ b: new Float32Array(Math.round(d * q)), i: 0, lp: 0, g: 0, gh: 0 }));
+      this.fdnGain = 0; this.fdnG = 0; this.rt = [0, 0];
+    }
+
+    setScene(sc) {
+      this.c = speedOfSound(sc.temp);
+      this.air = BANDS.map(f => airAlpha(f, sc.temp, sc.hum) * Math.LN10 / 20);
+      this.volT = sc.vol;
+      // sistemas (se conserva el estado de los que ya giran)
+      const old = new Map(this.sys.map(s => [s.id, s]));
+      this.sys = sc.systems.map(s => {
+        const o = old.get(s.id) || { id: s.id, ang: 0, om: 0, s: 0 };
+        o.type = s.type; o.accel = Math.max(0.02, s.accel); o.R = s.pulley; o.swing = s.swing; o.want = s.rpm * TAU / 60;
+        o.poles = s.poles;
+        if (s.type > 1) { const L0 = o.path ? o.path.len : 0; o.path = beltPath(s.poles, s.pulley); if (L0) o.s *= o.path.len / L0; }
+        return o;
+      });
+      const sm = new Map(this.sys.map(s => [s.id, s])), os = new Map(this.spk.map(s => [s.id, s]));
+      this.spk = sc.speakers.map(s => {
+        let o = os.get(s.id);
+        const isNew = !o;
+        if (isNew) o = {
+          id: s.id, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, px: 0, py: 0, pz: 0, a: 0, f: s.freq, ph: 0, amp: 0, ratio: 1, dist: 0,
+          hx: new Float64Array(HIST), hy: new Float64Array(HIST), hz: new Float64Array(HIST), hp: new Float64Array(HIST), ha: new Float32Array(HIST),
+          slots: Array.from({ length: SLOTS }, newSlot), mics: Array.from({ length: 4 }, () => ({ t: 0, p: 0, on: 0, a: 0 }))
+        };
+        o.sys = sm.get(s.sys); o.wave = s.wave; o.fT = s.freq; o.cord = s.cord; o.phase = s.phase;
+        o.ampT = s.mute ? 0 : Math.pow(10, (s.level - 94) / 20) * 0.5;
+        if (isNew) {
+          this.place(o, true);
+          for (let i = 0; i < HIST; i++) { o.hx[i] = o.x; o.hy[i] = o.y; o.hz[i] = o.z; o.hp[i] = (((i - this.tick) & HM) - HIST) * DT * o.f; }
+          o.hp[this.tick & HM] = 0;
+        }
+        return o;
+      });
+      // geometría
+      const key = JSON.stringify([sc.blocks, sc.room]);
+      if (key !== this.geomKey) { this.geomKey = key; this.buildGeometry(sc.blocks, sc.room); }
+      this.roomAcoustics(sc);
+    }
+
+    buildGeometry(blocks, room) {
+      const F = this.faces = [];
+      const face = (p, n, u, hu, v, hv, blk) => F.push({ p, n, u, hu, v, hv, blk });
+      face([0, 0, 0], [0, 1, 0], [1, 0, 0], room.perim ? 50 : 200, [0, 0, 1], room.perim ? 50 : 200, null);
+      if (room.perim > 0) {
+        const H = room.perim, h = H / 2;
+        face([-50, h, 0], [1, 0, 0], [0, 0, 1], 50, [0, 1, 0], h, null); face([50, h, 0], [-1, 0, 0], [0, 0, 1], 50, [0, 1, 0], h, null);
+        face([0, h, -50], [0, 0, 1], [1, 0, 0], 50, [0, 1, 0], h, null); face([0, h, 50], [0, 0, -1], [1, 0, 0], 50, [0, 1, 0], h, null);
+        if (room.roof) face([0, H, 0], [0, -1, 0], [1, 0, 0], 50, [0, 0, 1], 50, null);
+      }
+      const base = F.length;
+      this.blocks = blocks.map(b => {
+        const cs = Math.cos(b.rot), sn = Math.sin(b.rot), U = [cs, 0, sn], W = [-sn, 0, cs], c = [b.x, b.y + b.h / 2, b.z];
+        const o = { x: b.x, z: b.z, y0: b.y, y1: b.y + b.h, hw: b.w / 2, hd: b.d / 2, cs, sn };
+        const at = (d, k) => [c[0] + d[0] * k, c[1] + d[1] * k, c[2] + d[2] * k], neg = d => [-d[0], -d[1], -d[2]];
+        face(at(U, b.w / 2), U, W, b.d / 2, [0, 1, 0], b.h / 2, o); face(at(U, -b.w / 2), neg(U), W, b.d / 2, [0, 1, 0], b.h / 2, o);
+        face(at(W, b.d / 2), W, U, b.w / 2, [0, 1, 0], b.h / 2, o); face(at(W, -b.d / 2), neg(W), U, b.w / 2, [0, 1, 0], b.h / 2, o);
+        face([b.x, b.y + b.h, b.z], [0, 1, 0], U, b.w / 2, W, b.d / 2, o);
+        if (b.y > 0.1) face([b.x, b.y, b.z], [0, -1, 0], U, b.w / 2, W, b.d / 2, o);
+        return o;
+      });
+      F.forEach((f, i) => f.id = i + 1);
+      this.pairs = [];
+      for (let i = 0; i < F.length; i++) for (let j = 0; j < F.length; j++) {
+        if (i === j) continue;
+        const room2 = i < base && j < base, gnd = (i === 0 || j === 0) && Math.abs(F[i].n[1] + F[j].n[1]) > 0.5 && F[i].n[1] * F[j].n[1] === 0;
+        if (room2 || gnd) this.pairs.push([F[i], F[j]]);
+      }
+      for (const s of this.spk) for (const q of s.slots) if (q.key > 0) { q.want = 0; q.key = -q.key; }
+    }
+
+    roomAcoustics(sc) {
+      const H = sc.room.perim;
+      if (!H) { this.fdnG = 0; this.rt = [0, 0]; return; }
+      let V = 1e4 * H, Sb = 0;
+      for (const b of sc.blocks) { V -= b.w * b.h * b.d; Sb += 2 * (b.w + b.d) * b.h + b.w * b.d; }
+      V = Math.max(V, 1e3);
+      const Sc = 1e4 + 400 * H + Sb + (sc.room.roof ? 1e4 : 0), open = sc.room.roof ? 0 : 1e4, S = Sc + open;
+      const rt = k => { const am = (Sc * ALPHA[k] + open) / S; return 0.161 * V / (-S * Math.log(1 - am) + 8 * this.air[k] * V); };
+      this.rt = [rt(1), rt(3)];
+      const A = Sc * ALPHA[1] + open + 8 * this.air[1] * V;
+      let e = 0;
+      for (const l of this.fdn) {
+        const d = l.b.length / fs; l.g = Math.pow(10, -3 * d / this.rt[0]); l.gh = Math.pow(10, -3 * d / this.rt[1]); e += (1 - l.g * l.g) / 8;
+      }
+      // campo reverberante: p² = 16·pi/A respecto al directo a 1 m
+      this.fdnG = Math.sqrt(16 * Math.PI / A * e) * 0.5;
+    }
+
+    setListener(l) { this.Lt = l; if (!this.Lset) { this.L = { ...l }; this.Lm = { ...l }; this.Lset = true; } }
+
+    // posición del altavoz para el estado actual de su motor
+    place(o, init) {
+      const s = o.sys, px = o.x, py = o.y, pz = o.z;
+      if (s.type === 1) {
+        const P = s.poles[0], tgt = conePose(o.cord, s.om, P.y);
+        o.a = init ? tgt.a : o.a + (tgt.a - o.a) * Math.min(1, DT / 0.5);
+        const c = coneAt(o.cord, o.a, P.y), th = s.ang + o.phase * TAU;
+        o.x = P.x + c.r * Math.cos(th); o.y = c.y; o.z = P.z + c.r * Math.sin(th);
+      } else {
+        const p = beltAt(s.path, s.s + o.phase * s.path.len, this.pv || (this.pv = [0, 0, 0])), L = o.cord;
+        if (init || !s.swing) { o.x = p[0]; o.y = Math.max(SPK_R, p[1] - L); o.z = p[2]; if (init) { o.vx = o.vy = o.vz = 0; } }
+        else {
+          // masa de 1 kg, esfera de 0.2 m (Cd 0.47) colgada de una cuerda inextensible
+          const v = Math.hypot(o.vx, o.vy, o.vz), k = 0.0089 * v * DT, damp = 1 / (1 + k + 0.15 * DT);
+          let nx = o.x + o.vx * damp * DT, ny = o.y + (o.vy * damp - G * DT) * DT, nz = o.z + o.vz * damp * DT;
+          const dx = nx - p[0], dy = ny - p[1], dz = nz - p[2], d = Math.hypot(dx, dy, dz);
+          if (d > L) { const q = L / d; nx = p[0] + dx * q; ny = p[1] + dy * q; nz = p[2] + dz * q; }
+          if (ny < SPK_R) ny = SPK_R;
+          o.x = nx; o.y = ny; o.z = nz;
+        }
+      }
+      if (!init) {
+        let vx = (o.x - px) / DT, vy = (o.y - py) / DT, vz = (o.z - pz) / DT;
+        const v = Math.hypot(vx, vy, vz), m = MAXMACH * this.c;
+        if (v > m) { const q = m / v; vx *= q; vy *= q; vz *= q; o.x = px + vx * DT; o.y = py + vy * DT; o.z = pz + vz * DT; }
+        o.vx = vx; o.vy = vy; o.vz = vz;
+      }
+    }
+
+    // ---- difracción de un tramo A→B. Escribe en this.D: ganancia por banda, rodeo y arista
+    diffract(ax, ay, az, bx, by, bz, exA, exB, hitA, hitB) {
+      const D = this.D || (this.D = { g: [1, 1, 1, 1], d: 0, e: null });
+      D.g[0] = D.g[1] = D.g[2] = D.g[3] = 1; D.d = 0; D.e = null; let near = -1;
+      for (const b of this.blocks) {
+        if (b === exA || b === exB) continue;
+        const Ax = (ax - b.x) * b.cs + (az - b.z) * b.sn, Az = -(ax - b.x) * b.sn + (az - b.z) * b.cs;
+        const Bx = (bx - b.x) * b.cs + (bz - b.z) * b.sn, Bz = -(bx - b.x) * b.sn + (bz - b.z) * b.cs;
+        const dx = Bx - Ax, dy = by - ay, dz = Bz - Az;
+        let t0 = 0, t1 = 1;
+        const slab = (p, d, lo, hi) => {
+          if (Math.abs(d) < 1e-9) return p > lo && p < hi;
+          let u = (lo - p) / d, v = (hi - p) / d; if (u > v) { const w = u; u = v; v = w; }
+          if (u > t0) t0 = u; if (v < t1) t1 = v; return t0 < t1;
+        };
+        if (!slab(Ax, dx, -b.hw, b.hw) || !slab(Az, dz, -b.hd, b.hd) || !slab(ay, dy, b.y0, b.y1)) continue;
+        if (t0 <= 0 || t1 >= 1) {                                    // extremo dentro del bloque
+          if ((t0 <= 0 && hitA) || (t1 >= 1 && hitB)) for (let k = 0; k < 4; k++) D.g[k] *= 0.03;   // punto de reflexión tapado
+          continue;
+        }
+        const straight = Math.hypot(dx, dy, dz), en = [0, 0, 0, 0]; let best = 1e9, edge = null;
+        const via = (len, ex, ey, ez) => {
+          const del = Math.max(0, len - straight);
+          for (let k = 0; k < 4; k++) {
+            const q = Math.sqrt(TAU * 2 * del * BANDS[k] / this.c);
+            const att = 5 + (q > 1e-3 ? 20 * Math.log10(q / Math.tanh(q)) : 0);
+            en[k] += Math.pow(10, -Math.min(25, att) / 10);
+          }
+          if (del < best) { best = del; edge = [b.x + ex * b.cs - ez * b.sn, ey, b.z + ex * b.sn + ez * b.cs]; }
+        };
+        const ix = Ax + dx * t0, iz = Az + dz * t0, ox = Ax + dx * t1, oz = Az + dz * t1, thru = Math.hypot(ox - ix, oz - iz);
+        const over = y => via(Math.hypot(ix - Ax, iz - Az, y - ay) + thru + Math.hypot(Bx - ox, Bz - oz, by - y), ox, y, oz);
+        over(b.y1); if (b.y0 > 0.1) over(b.y0);
+        for (let side = -1; side <= 1; side += 2) {
+          // cuerda tensa por las esquinas de un lado
+          const c = [];
+          for (let i = 0; i < 4; i++) {
+            const cx = i & 1 ? b.hw : -b.hw, cz = i & 2 ? b.hd : -b.hd;
+            if (side * (dx * (cz - Az) - dz * (cx - Ax)) > 0) c.push([cx, cz, dx * (cx - Ax) + dz * (cz - Az)]);
+          }
+          if (!c.length) continue;
+          c.sort((p, q) => p[2] - q[2]); c.push([Bx, Bz, 0]);
+          const h = [[Ax, Az]];
+          for (const p of c) {
+            while (h.length > 1) {
+              const m = h[h.length - 1], o = h[h.length - 2];
+              if (side * ((m[0] - o[0]) * (p[1] - o[1]) - (m[1] - o[1]) * (p[0] - o[0])) >= 0) h.pop(); else break;
+            }
+            h.push(p);
+          }
+          let l2 = 0; for (let i = 1; i < h.length; i++) l2 += Math.hypot(h[i][0] - h[i - 1][0], h[i][1] - h[i - 1][1]);
+          const e = h[h.length - 2], last = Math.hypot(Bx - e[0], Bz - e[1]);
+          via(Math.hypot(l2, dy), e[0], by - dy * last / Math.max(l2, 1e-6), e[1]);
+        }
+        for (let k = 0; k < 4; k++) D.g[k] *= Math.sqrt(Math.min(1, en[k]));
+        D.d += best; if (t1 > near) { near = t1; D.e = edge; }
+      }
+      return D;
+    }
+
+    // ---- actualiza los caminos (directo + reflexiones) de un altavoz
+    geometry(o) {
+      const S = [o.x, o.y, o.z], L = [this.L.x, this.L.y, this.L.z];
+      const d0 = o.slots[0]; if (!d0.key) { resetSlot(d0, 1e9, []); d0.fresh = 1; } d0.want = 1;
+      let D = this.diffract(S[0], S[1], S[2], L[0], L[1], L[2]);
+      for (let k = 0; k < 4; k++) d0.gT[k] = D.g[k];
+      d0.dT = D.d; d0.eT = D.e ? 1 : 0; if (D.e) d0.edge = D.e;
+      const cand = this.cand || (this.cand = []); cand.length = 0;
+      const F = this.faces, sd = (p, f) => (p[0] - f.p[0]) * f.n[0] + (p[1] - f.p[1]) * f.n[1] + (p[2] - f.p[2]) * f.n[2];
+      const hit = (P, sP, Q, sQ, f) => {                               // corte del rayo P→espejo(Q) con la cara f
+        const t = sP / (sP + sQ), m = mirror(Q, f), h = [P[0] + (m[0] - P[0]) * t, P[1] + (m[1] - P[1]) * t, P[2] + (m[2] - P[2]) * t];
+        const a = (h[0] - f.p[0]) * f.u[0] + (h[1] - f.p[1]) * f.u[1] + (h[2] - f.p[2]) * f.u[2];
+        const b = (h[0] - f.p[0]) * f.v[0] + (h[1] - f.p[1]) * f.v[1] + (h[2] - f.p[2]) * f.v[2];
+        return Math.abs(a) <= f.hu && Math.abs(b) <= f.hv ? h : null;
+      };
+      const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      for (const f of F) {
+        f.sS = sd(S, f); f.sL = sd(L, f); if (f.sS <= 1e-3 || f.sL <= 1e-3) continue;
+        const h = hit(S, f.sS, L, f.sL, f); if (h) cand.push({ key: f.id, f: [f], g: 0.97 / dist(S, mirror(L, f)), h: [h] });
+      }
+      for (const [a, b] of this.pairs) {
+        if (a.sS <= 1e-3 || b.sL <= 1e-3) continue;
+        const L1 = mirror(L, b), s1 = sd(L1, a); if (s1 <= 1e-3) continue;
+        const h1 = hit(S, a.sS, L1, s1, a); if (!h1) continue;
+        const s2 = sd(h1, b); if (s2 <= 1e-3) continue;
+        const h2 = hit(h1, s2, L, b.sL, b); if (h2) cand.push({ key: a.id * 4096 + b.id, f: [a, b], g: 0.94 / dist(S, mirror(L1, a)), h: [h1, h2] });
+      }
+      cand.sort((p, q) => q.g - p.g);
+      const K = Math.max(2, Math.min(SLOTS - 4, Math.floor(80 / this.spk.length)));
+      if (cand.length > K) cand.length = K;
+      for (let i = 1; i < SLOTS; i++) o.slots[i].want = 0;
+      for (const q of cand) {
+        let sl = null; for (let i = 1; i < SLOTS; i++) if (o.slots[i].key === q.key) { sl = o.slots[i]; break; }
+        if (!sl) { for (let i = 1; i < SLOTS; i++) if (o.slots[i].key === 0) { sl = o.slots[i]; break; } if (!sl) continue; resetSlot(sl, q.key, q.f); }
+        sl.want = 1;
+        const pts = [S, ...q.h, L], n = q.f.length, g = [1, 1, 1, 1]; let dd = 0, e = null;
+        for (let i = 0; i <= n; i++) {
+          const A = pts[i], Z = pts[i + 1];
+          D = this.diffract(A[0], A[1], A[2], Z[0], Z[1], Z[2], i ? q.f[i - 1].blk : null, i < n ? q.f[i].blk : null, i > 0, i < n);
+          for (let k = 0; k < 4; k++) g[k] *= D.g[k] * (i < n ? REFL[k] : 1);
+          dd += D.d; if (i === n) e = D.e;
+        }
+        for (let k = 0; k < 4; k++) sl.gT[k] = g[k];
+        sl.dT = dd; sl.eT = e ? 1 : 0; if (e) sl.edge = e;
+        if (sl.fresh) { for (let k = 0; k < 4; k++) sl.g[k] = g[k]; sl.d = dd; sl.e = sl.eT; }
+      }
+    }
+
+    // resuelve el tiempo de propagación (en s) hacia un punto; deja la fuente retardada en this.R
+    retard(o, x, y, z, t) {
+      const R = this.R || (this.R = { x: 0, y: 0, z: 0, d: 0, i: 0 }), T = this.tick, max = HIST - 4;
+      for (let it = 0; ; it++) {
+        let u = t / DT; if (u > max) u = max; if (u < 0) u = 0;
+        const q = T - u, i = Math.floor(q), f = q - i, a = i & HM, b = (i + 1) & HM;
+        const e = u < 1e-9 ? a : b;
+        const sx = o.hx[a] + (o.hx[e] - o.hx[a]) * f, sy = o.hy[a] + (o.hy[e] - o.hy[a]) * f, sz = o.hz[a] + (o.hz[e] - o.hz[a]) * f;
+        const dx = sx - x, dy = sy - y, dz = sz - z, d = Math.hypot(dx, dy, dz) + 1e-9;
+        const err = d / this.c - t;
+        if (it >= 3 || Math.abs(err) < 1e-9) { R.x = dx; R.y = dy; R.z = dz; R.d = d; return t; }
+        const vr = ((o.hx[e] - o.hx[a]) * dx + (o.hy[e] - o.hy[a]) * dy + (o.hz[e] - o.hz[a]) * dz) / (d * DT);
+        t += err / (1 + vr / this.c); if (t < 0) t = 0;
+      }
+    }
+    phaseAt(o, delay) {
+      let u = delay / DT; if (u > HIST - 4) u = HIST - 4; if (u < 0) u = 0;
+      const q = this.tick - u, i = Math.floor(q), f = q - i, a = i & HM;
+      return f === 0 ? o.hp[a] : o.hp[a] + (o.hp[(i + 1) & HM] - o.hp[a]) * f;
+    }
+    ampAt(o, delay) { return o.ha[(this.tick - Math.min(HIST - 4, Math.round(delay / DT))) & HM]; }
+
+    // motores: aceleran hacia su régimen con constante de tiempo accel/3
+    drive() {
+      for (const s of this.sys) {
+        let want = this.run ? s.want : 0; const lim = MAXMACH * this.c;
+        if (s.type === 1) { let R = 0; for (const o of this.spk) if (o.sys === s) R = Math.max(R, HUB + o.cord); if (R) want = Math.max(-lim / R, Math.min(lim / R, want)); }
+        else want = Math.max(-lim * 0.6 / s.R, Math.min(lim * 0.6 / s.R, want));
+        s.om += (want - s.om) * (1 - Math.exp(-3 * DT / s.accel));
+        s.ang += s.om * DT; s.s += s.om * s.R * DT;
+      }
+    }
+    // sólo movimiento, sin audio (para vistas silenciosas)
+    motion(sec) { for (let i = Math.min(16000, sec / DT); i > 0; i--) { this.drive(); for (const o of this.spk) this.place(o, false); } }
+
+    // ---- un bloque de B muestras
+    block() {
+      this.tick++;
+      const T = this.tick & HM, c = this.c, bl = this.bl, br = this.br, tmp = this.tmp, L = this.L, Lt = this.Lt, Lm = this.Lm;
+      bl.fill(0); br.fill(0);
+      const kp = 1 - Math.exp(-DT / 0.035), kr = 1 - Math.exp(-DT / 0.012);
+      for (const k of ['x', 'y', 'z']) { Lm[k] += (Lt[k] - Lm[k]) * kp; L[k] += (Lm[k] - L[k]) * kp; }
+      L.yaw += (Lt.yaw - L.yaw) * kr; L.pitch += (Lt.pitch - L.pitch) * kr;
+      const cy = Math.cos(L.yaw), sy = Math.sin(L.yaw), cp = Math.cos(L.pitch), sp = Math.sin(L.pitch);
+      const rx = cy, rz = sy, fx = sy * cp, fy = sp, fz = -cy * cp, ux = -sy * sp, uy = cp, uz = cy * sp;
+
+      this.drive();
+      const n = this.spk.length, every = Math.max(n, 8), gi = this.tick % every, reverb = this.fdnG > 0 || this.fdnGain > 1e-6;
+      if (reverb) for (const m of this.mic) m.fill(0);
+      const kg = 1 - Math.exp(-DT / 0.012), ke = 1 - Math.exp(-DT / 0.02), dir = [0, 0, 0], ear = this.earG || (this.earG = [0, 0, 0, 0]);
+
+      for (let si = 0; si < n; si++) {
+        const o = this.spk[si];
+        this.place(o, false);
+        o.f += (o.fT - o.f) * (1 - Math.exp(-DT / 0.03)); if (Math.abs(o.f - o.fT) < 1e-6) o.f = o.fT;
+        o.ph += o.f * DT; o.amp += ((this.run ? o.ampT : 0) - o.amp) * (1 - Math.exp(-DT / 0.06));
+        o.hx[T] = o.x; o.hy[T] = o.y; o.hz[T] = o.z; o.hp[T] = o.ph; o.ha[T] = o.amp;
+        if (gi === si || !o.slots[0].key) this.geometry(o);
+
+        for (let q = 0; q < SLOTS; q++) {
+          const s = o.slots[q]; if (!s.key) continue;
+          let P = [L.x, L.y, L.z]; for (let i = s.f.length - 1; i >= 0; i--) P = mirror(P, s.f[i]);
+          if (s.fresh) s.t = Math.hypot(o.x - P[0], o.y - P[1], o.z - P[2]) / c;
+          s.t = this.retard(o, P[0], P[1], P[2], s.t); const R = this.R;
+          s.env += (s.want - s.env) * ke;
+          if (!s.want && s.env < 5e-4) { s.key = 0; continue; }
+          dir[0] = R.x; dir[1] = R.y; dir[2] = R.z;
+          for (const f of s.f) { const k = 2 * (dir[0] * f.n[0] + dir[1] * f.n[1] + dir[2] * f.n[2]); dir[0] -= k * f.n[0]; dir[1] -= k * f.n[1]; dir[2] -= k * f.n[2]; }
+          let ix = dir[0] / R.d, iy = dir[1] / R.d, iz = dir[2] / R.d;
+          s.d += (s.dT - s.d) * kg; s.e += (s.eT - s.e) * kg;
+          if (s.e > 1e-3 && s.edge) {
+            const ex = s.edge[0] - L.x, ey = s.edge[1] - L.y, ez = s.edge[2] - L.z, m = Math.hypot(ex, ey, ez) + 1e-6;
+            ix += (ex / m - ix) * s.e; iy += (ey / m - iy) * s.e; iz += (ez / m - iz) * s.e;
+            const w = Math.hypot(ix, iy, iz) + 1e-6; ix /= w; iy /= w; iz /= w;
+          }
+          const dist = R.d + s.d, extra = s.d / c, A = this.ampAt(o, s.t + extra) * s.env / Math.max(0.7, dist);
+          if (q === 0) { const p = this.phaseAt(o, s.t); if (!s.fresh) o.ratio = (p - s.pc) / (DT * o.f); s.pc = p; o.dist = R.d; }
+          const right = Math.max(-1, Math.min(1, ix * rx + iz * rz)), front = ix * fx + iy * fy + iz * fz, up = ix * ux + iy * uy + iz * uz;
+          const back = Math.max(0, -front), wave = o.wave;
+          for (let e = 0; e < 2; e++) {
+            const ct = e ? right : -right, th = Math.acos(ct), E = s.ear[e];
+            const itd = (th < Math.PI / 2 ? -HEAD * ct : HEAD * (th - Math.PI / 2)) / c + HEAD / c;
+            const al = 1.05 + 0.95 * Math.cos(1.2 * th);
+            for (let k = 0; k < 4; k++) {
+              if (e === 0) s.g[k] += (s.gT[k] - s.g[k]) * kg;
+              const w = this.head[k]; ear[k] = A * s.g[k] * Math.exp(-this.air[k] * dist) * Math.sqrt((1 + al * al * w * w) / (1 + w * w)) * (1 - back * BACK[k]);
+            }
+            const p = this.phaseAt(o, s.t + extra + itd);
+            if (s.fresh) E.p = p - o.f * DT;
+            tmp.fill(0); gen(tmp, wave, E.p, p, 1); E.p = p;
+            if (q === 0 && n <= 16) {                                // ecos del pabellón (Brown-Duda)
+              const az = Math.asin(ct), el = Math.asin(Math.max(-1, Math.min(1, up)));
+              for (let k = 0; k < 3; k++) {
+                const tk = (PA[k] * Math.cos(az / 2) * Math.sin(PD[k] * (Math.PI / 2 - el)) + PB[k]) / 44100, pp = this.phaseAt(o, s.t + extra + itd + tk);
+                if (s.fresh) E.e[k] = pp - o.f * DT;
+                gen(tmp, wave, E.e[k], pp, PR[k]); E.e[k] = pp;
+              }
+            }
+            // banco de 4 bandas con ganancias interpoladas
+            const h = E.h, g0 = ear[0] - ear[1], g1 = ear[1] - ear[2], g2 = ear[2] - ear[3], g3 = ear[3];
+            if (s.fresh) { h[0] = h[1] = h[2] = h[3] = 0; }
+            let a = h[0], b = h[1], d = h[2], f = h[3]; const ia = (g0 - a) / B, ib = (g1 - b) / B, id = (g2 - d) / B, jf = (g3 - f) / B;
+            let l0 = E.l[0], l1 = E.l[1], l2 = E.l[2]; const c0 = this.bandA[0], c1 = this.bandA[1], c2 = this.bandA[2], out = e ? br : bl;
+            for (let i = 0; i < B; i++) {
+              const x = tmp[i]; a += ia; b += ib; d += id; f += jf;
+              l0 += (x - l0) * c0; l1 += (x - l1) * c1; l2 += (x - l2) * c2;
+              out[i] += l0 * a + l1 * b + l2 * d + x * f;
+            }
+            E.l[0] = l0; E.l[1] = l1; E.l[2] = l2; h[0] = g0; h[1] = g1; h[2] = g2; h[3] = g3;
+          }
+          s.fresh = 0;
+        }
+        if (reverb) for (let m = 0; m < 4; m++) {                    // campo difuso: 4 puntos de captación
+          const M = o.mics[m], mx = MIC[m][0], my = MIC[m][1], mz = MIC[m][2];
+          if (!M.on) M.t = Math.hypot(o.x - mx, o.y - my, o.z - mz) / c;
+          M.t = this.retard(o, mx, my, mz, M.t); const p = this.phaseAt(o, M.t); if (!M.on) { M.p = p - o.f * DT; M.on = 1; }
+          gen(this.mic[m], o.wave, M.p, p, this.ampAt(o, M.t) * 2); M.p = p;
+        }
+      }
+      if (reverb) this.reverb(bl, br);
+      // volumen y limitador
+      for (let i = 0; i < B; i++) {
+        this.vol += (this.volT - this.vol) * 0.0004;
+        const l = bl[i] * this.vol, r = br[i] * this.vol, pk = Math.max(Math.abs(l), Math.abs(r)) * this.lim;
+        if (pk > 0.89) this.lim *= 0.89 / pk; else this.lim += (1 - this.lim) * 0.00008;
+        bl[i] = l * this.lim; br[i] = r * this.lim;
+      }
+    }
+
+    reverb(bl, br) {
+      const N = this.fdn, x = this.fx || (this.fx = new Float64Array(8));
+      for (let i = 0; i < B; i++) {
+        this.fdnGain += (this.fdnG - this.fdnGain) * 0.0005;
+        let l = 0, r = 0;
+        for (let k = 0; k < 8; k++) {
+          const n = N[k], y = n.b[n.i]; n.lp += (y - n.lp) * 0.32; x[k] = n.gh * y + (n.g - n.gh) * n.lp;
+          if (k & 1) r += k & 2 ? -y : y; else l += k & 2 ? -y : y;
+        }
+        for (let h = 1; h < 8; h <<= 1) for (let a = 0; a < 8; a += h << 1) for (let j = a; j < a + h; j++) { const u = x[j], v = x[j + h]; x[j] = u + v; x[j + h] = u - v; }
+        for (let k = 0; k < 8; k++) {
+          const n = N[k]; n.b[n.i] = x[k] * 0.35355339 + this.mic[k & 3][i] * (k < 4 ? 0.35355 : -0.35355) + 1e-20; if (++n.i >= n.b.length) n.i = 0;
+        }
+        bl[i] += l * this.fdnGain * 0.7071; br[i] += r * this.fdnGain * 0.7071;
+      }
+    }
+
+    process(l, r, n) {
+      for (let i = 0; i < n; i++) { if (this.pos >= B) { this.block(); this.pos = 0; } l[i] = this.bl[this.pos]; r[i] = this.br[this.pos++]; }
+    }
+
+    // estado para la vista: 9 valores por altavoz, 3 por sistema
+    report() {
+      const a = new Float32Array(this.spk.length * 9 + this.sys.length * 3); let i = 0;
+      for (const o of this.spk) { a[i++] = o.x; a[i++] = o.y; a[i++] = o.z; a[i++] = o.vx; a[i++] = o.vy; a[i++] = o.vz; a[i++] = o.ratio; a[i++] = o.dist; a[i++] = o.slots[0].e; }
+      for (const s of this.sys) { a[i++] = s.ang % TAU; a[i++] = s.path ? s.s % s.path.len : 0; a[i++] = s.om; }
+      return a;
+    }
+    ids() { return { spk: this.spk.map(o => o.id), sys: this.sys.map(s => s.id), rt: this.rt, c: this.c }; }
+  }
+
+  const BACK = [0, 0.1, 0.28, 0.4], PA = [1, 5, 5], PB = [2, 4, 7], PD = [1, 0.5, 0.5], PR = [0.3, -0.55, 0.3];
+  const MIC = [[-31, 4, -27], [29, 6, -33], [-27, 7, 31], [33, 3, 26]];
+  const mirror = (q, f) => { const k = 2 * ((q[0] - f.p[0]) * f.n[0] + (q[1] - f.p[1]) * f.n[1] + (q[2] - f.p[2]) * f.n[2]); return [q[0] - k * f.n[0], q[1] - k * f.n[1], q[2] - k * f.n[2]]; };
+  const newEar = () => ({ p: 0, e: [0, 0, 0], l: [0, 0, 0], h: [0, 0, 0, 0] });
+  function newSlot() { return { key: 0, f: [], t: 0, pc: 0, env: 0, want: 0, fresh: 1, g: [1, 1, 1, 1], gT: [1, 1, 1, 1], d: 0, dT: 0, e: 0, eT: 0, edge: null, ear: [newEar(), newEar()] }; }
+  function resetSlot(s, key, f) { s.key = key; s.f = f; s.env = 0; s.fresh = 1; s.d = s.dT = s.e = s.eT = 0; s.edge = null; for (const e of s.ear) { e.l[0] = e.l[1] = e.l[2] = 0; } }
+
+  return { Engine, speedOfSound, airAlpha, conePose, beltPath, beltAt, HUB, SPK_R, MAXMACH, ALPHA };
+}
+</script>
+<script>
+/* ============================================================================
+   MODELO — una pieza es un JSON. Lo mismo se guarda como sesión o como show.
+   Origen en el centro del patio. +x = este, +z = sur, y = altura. Metros.
+   ========================================================================== */
+const core = dopplerCore(48000);
+const WAVES = ['sine', 'triangle', 'sawtooth', 'square'];
+const WAVE_ES = ['Sine', 'Triangle', 'Saw', 'Square'];
+const TOP = 1.1;                    // altura del eje del motor sobre el pole
+const MAX_SPK = 24, MAX_SYS = 24, MAX_BLK = 40, MAX_POLES = 16;
+const RED = '#d3281b';
+let uidN = 0;
+const uid = p => p + (Date.now() % 1e8).toString(36) + (uidN++).toString(36);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rad = d => d * Math.PI / 180;
+
+const newPole = (x, z, h = 7) => ({ id: uid('p'), x, z, h, mast: 'truss', lamp: { on: false, color: '#ffd9a8', power: 400, pan: 180, tilt: -35, beam: 40 } });
+const newSpeaker = (freq = 220, cord = 5) => ({ id: uid('s'), wave: 0, freq, level: 94, cord, phase: 0, color: RED, mute: false });
+function newSystem(type, pts) {
+  const s = { id: uid('m'), type, name: ['', '1 pole', '2 poles', 'Circuit'][type], rpm: type === 1 ? 60 : 240, dir: 1, accel: 4, pulley: 0.6, swing: true, poles: pts.map(p => newPole(p.x, p.z)), speakers: [newSpeaker(type === 1 ? 220 : 330, type === 1 ? 5 : 1.5)] };
+  s.poles.forEach((p, i) => { if (i) p.mast = 'post'; });
+  return s;
+}
+const newBlock = (kind, x, z) => ({ id: uid('b'), kind, x, z, y: 0, w: kind === 'wall' ? 12 : 4, h: kind === 'wall' ? 5 : 4, d: kind === 'wall' ? 0.5 : 4, rot: 0 });
+const newModel = () => ({
+  format: 'doppler-music', kind: 'session', v: 1, title: 'Untitled', author: '',
+  space: { sun: 1.2, sunColor: '#fff1de', az: 225, el: 38, amb: 0.5, fog: 18, fogColor: '#a9a7a2', perim: 12, roof: false, temp: 20, hum: 50, vol: 70, volt: 0, tune: 0 },
+  listener: { mode: 'point', x: 0, z: 25, w: 20, d: 12, h: 1.7, dir: 0 },
+  systems: [], blocks: []
+});
+
+// Lee un archivo ajeno: sólo pasan los campos conocidos, con números dentro de rango
+function parseModel(o) {
+  if (!o || typeof o !== 'object' || o.format !== 'doppler-music') throw new Error('This is not a Doppler Music file.');
+  const num = (v, a, b, d) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; };
+  const col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d, str = (v, n, d = '') => typeof v === 'string' ? v.slice(0, n) : d;
+  const arr = (v, n) => Array.isArray(v) ? v.slice(0, n).filter(x => x && typeof x === 'object') : [];
+  const D = newModel(), s = o.space || {}, l = o.listener || {}, S = D.space;
+  const m = {
+    format: 'doppler-music', kind: o.kind === 'show' ? 'show' : 'session', v: 1, title: (t => !t || t === 'Sin título' ? 'Untitled' : t)(str(o.title, 80)), author: str(o.author, 80),
+    space: {
+      sun: num(s.sun, 0, 4, S.sun), sunColor: col(s.sunColor, S.sunColor), az: num(s.az, 0, 360, S.az), el: num(s.el, 5, 90, S.el), amb: num(s.amb, 0, 2, S.amb),
+      fog: num(s.fog, 0, 100, S.fog), fogColor: col(s.fogColor, S.fogColor), perim: num(s.perim, 0, 30, S.perim), roof: !!s.roof,
+      temp: num(s.temp, -20, 45, S.temp), hum: num(s.hum, 5, 100, S.hum), vol: num(s.vol, 0, 100, S.vol), volt: num(s.volt, -100, 100, 0), tune: num(s.tune, -24, 24, 0)
+    },
+    listener: { mode: l.mode === 'area' ? 'area' : 'point', x: num(l.x, -50, 50, 0), z: num(l.z, -50, 50, 25), w: num(l.w, 1, 100, 20), d: num(l.d, 1, 100, 12), h: num(l.h, 0.5, 12, 1.7), dir: num(l.dir, 0, 360, 0) },
+    systems: [], blocks: []
+  };
+  let ns = 0;
+  for (const y of arr(o.systems, MAX_SYS)) {
+    const type = [1, 2, 3].includes(y.type) ? y.type : 1;
+    const poles = arr(y.poles, type === 1 ? 1 : type === 2 ? 2 : MAX_POLES).map(p => {
+      const a = p.lamp || {};
+      return { id: uid('p'), x: num(p.x, -50, 50, 0), z: num(p.z, -50, 50, 0), h: num(p.h, 1, 25, 7), mast: p.mast === 'post' ? 'post' : 'truss', lamp: { on: !!a.on, color: col(a.color, '#ffd9a8'), power: num(a.power, 0, 2000, 400), pan: num(a.pan, 0, 360, 180), tilt: num(a.tilt, -90, 90, -35), beam: num(a.beam, 5, 120, 40) } };
+    });
+    if (poles.length < (type === 1 ? 1 : 2)) continue;
+    const speakers = arr(y.speakers, 8).filter(() => ns++ < MAX_SPK).map(k => ({ id: uid('s'), wave: num(k.wave | 0, 0, 3, 0), freq: num(k.freq, 16, 12000, 220), level: num(k.level, 50, 115, 94), cord: num(k.cord, 0.3, 40, 5), phase: num(k.phase, 0, 360, 0), color: col(k.color, RED), mute: !!k.mute }));
+    m.systems.push({ id: uid('m'), type, name: str(y.name, 40, 'System'), rpm: num(y.rpm, 0, 3000, 60), dir: y.dir === -1 ? -1 : 1, accel: num(y.accel, 0.1, 60, 4), pulley: num(y.pulley, 0.2, 4, 0.6), swing: y.swing !== false, poles, speakers });
+  }
+  for (const b of arr(o.blocks, MAX_BLK)) m.blocks.push({ id: uid('b'), kind: b.kind === 'wall' ? 'wall' : 'block', x: num(b.x, -50, 50, 0), z: num(b.z, -50, 50, 0), y: num(b.y, 0, 30, 0), w: num(b.w, 0.2, 100, 4), h: num(b.h, 0.2, 30, 4), d: num(b.d, 0.2, 100, 4), rot: num(b.rot, -360, 360, 0) });
+  return m;
+}
+
+// Voltaje general: 0 = nominal, −100 % = parados, +100 % = doble. En un motor DC la velocidad es proporcional al voltaje.
+const busGain = m => 1 + (m.space.volt || 0) / 100;
+// Frecuencia general, en semitonos: transpone todos los osciladores y conserva los intervalos.
+const tuned = (m, k) => clamp(k.freq * Math.pow(2, (m.space.tune || 0) / 12), 5, 20000);
+
+// Traduce el modelo a lo que consume el motor
+function compile(m) {
+  const S = m.space;
+  return {
+    temp: S.temp, hum: S.hum, vol: Math.pow(S.vol / 70, 2) * 1.6, room: { perim: S.perim >= 1 ? S.perim : 0, roof: S.roof && S.perim >= 1 },
+    systems: m.systems.map(s => ({ id: s.id, type: s.type, rpm: s.rpm * s.dir * busGain(m), accel: s.accel, pulley: s.pulley, swing: s.swing, poles: s.poles.map(p => ({ x: p.x, y: p.h + TOP, z: p.z })) })),
+    speakers: m.systems.flatMap(s => s.speakers.map((k, i) => ({ id: k.id, sys: s.id, wave: k.wave, freq: tuned(m, k), level: k.level, cord: k.cord, mute: k.mute, phase: i / s.speakers.length + k.phase / 360 }))),
+    blocks: m.blocks.map(b => ({ x: b.x, y: b.y, z: b.z, w: b.w, h: b.h, d: b.d, rot: rad(b.rot) }))
+  };
+}
+
+// ---- cinemática para mostrar en el composer
+const omega = s => s.rpm * (comp.m ? busGain(comp.m) : 1) * 2 * Math.PI / 60;
+function kinematics(s, k, c) {
+  if (s.type === 1) {
+    const p = core.conePose(k.cord, omega(s), s.poles[0].h + TOP), v = Math.min(omega(s) * p.r, core.MAXMACH * c);
+    return { r: p.r, y: p.y, v, capped: omega(s) * (k.cord + core.HUB) > core.MAXMACH * c };
+  }
+  const v = omega(s) * s.pulley, lim = core.MAXMACH * 0.6 * c;
+  return { r: 0, y: s.poles[0].h + TOP - k.cord, v: Math.min(v, lim), capped: v > lim };
+}
+const beltOf = s => core.beltPath(s.poles.map(p => ({ x: p.x, y: p.h + TOP, z: p.z })), s.pulley);
+function inBlock(b, x, y, z, m = 0) {
+  const c = Math.cos(rad(b.rot)), n = Math.sin(rad(b.rot)), dx = x - b.x, dz = z - b.z;
+  return Math.abs(dx * c + dz * n) < b.w / 2 + m && Math.abs(-dx * n + dz * c) < b.d / 2 + m && y > b.y - m && y < b.y + b.h + m;
+}
+function warnings(m, s, c) {
+  const out = []; let hit = false, wall = false, floor = false, cap = false;
+  for (const k of s.speakers) {
+    const q = kinematics(s, k, c), R = core.SPK_R; cap = cap || q.capped;
+    const test = (x, y, z) => { if (m.space.perim >= 1 && Math.max(Math.abs(x), Math.abs(z)) > 50 - R) wall = true; for (const b of m.blocks) if (inBlock(b, x, y, z, R)) hit = true; };
+    if (s.type === 1) { if (q.y <= R + 0.01) floor = true; for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36; test(s.poles[0].x + q.r * Math.cos(a), q.y, s.poles[0].z + q.r * Math.sin(a)); } }
+    else { const p = beltOf(s), o = [0, 0, 0]; for (let i = 0; i < 120; i++) { core.beltAt(p, p.len * i / 120, o); if (o[1] - k.cord < R) floor = true; test(o[0], Math.max(R, o[1] - k.cord), o[2]); } }
+  }
+  if (hit) out.push('The speaker passes through a block on its path.');
+  if (wall) out.push('The path leaves the yard.');
+  if (floor) out.push(s.type === 1 ? 'The speaker drags on the ground: raise the RPM or the pole, or shorten the rope.' : 'The rope is longer than the belt is high: the speaker drags on the ground.');
+  if (cap) out.push('Speed limited to Mach 0.85. Beyond that the doppler equation stops having a single solution.');
+  return out;
+}
+const NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+function noteName(f) { const n = 69 + 12 * Math.log2(f / 440), r = Math.round(n), c = Math.round((n - r) * 100); return NOTES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1) + (c ? (c > 0 ? ' +' : ' −') + Math.abs(c) : ''); }
+
+// ---- pieza de ejemplo
+function demoModel() {
+  const m = newModel(); m.title = 'Machine Yard'; 
+  Object.assign(m.space, { sun: 0.75, sunColor: '#ffe3c4', az: 305, el: 27, amb: 0.5, fog: 24, fogColor: '#a39d95', perim: 14 });
+  Object.assign(m.listener, { mode: 'area', x: 0, z: 20, w: 34, d: 16, dir: 0 });
+  const lamp = (p, color, power, pan, tilt, beam) => Object.assign(p.lamp, { on: true, color, power, pan, tilt, beam });
+  const a = newSystem(1, [{ x: -13, z: 2 }]); Object.assign(a, { name: 'Low propeller', rpm: 42, accel: 6 }); a.poles[0].h = 8;
+  a.speakers = [Object.assign(newSpeaker(110, 8), { wave: 2, level: 88 }), Object.assign(newSpeaker(165, 6), { wave: 1, level: 92 })]; lamp(a.poles[0], '#ffb36b', 700, 140, -30, 50);
+  const b = newSystem(2, [{ x: 4, z: -10 }, { x: 40, z: 5 }]); Object.assign(b, { name: 'Cable car', rpm: 330, pulley: 0.7, accel: 5 }); b.poles[0].h = 5; b.poles[1].h = 9;
+  b.speakers = [Object.assign(newSpeaker(440, 2), { wave: 1, level: 96 })]; lamp(b.poles[1], '#fff0dc', 500, 250, -30, 35);
+  const c = newSystem(3, [{ x: -38, z: -30 }, { x: 22, z: -34 }, { x: 30, z: -18 }, { x: -6, z: -22 }, { x: -34, z: -12 }]); Object.assign(c, { name: 'Circuit', rpm: 260, dir: 1, pulley: 0.9, accel: 8 });
+  c.poles.forEach((p, i) => { p.h = [9, 7, 6, 10, 7][i]; }); lamp(c.poles[3], '#ff5a3c', 900, 200, -25, 60);
+  c.speakers = [Object.assign(newSpeaker(329.63, 2.5), { level: 100 }), Object.assign(newSpeaker(659.26, 1.5), { level: 96, wave: 1 })];
+  m.systems = [a, b, c];
+  const B = (k, x, z, w, h, d, rot, y = 0) => m.blocks.push(Object.assign(newBlock(k, x, z), { w, h, d, rot, y }));
+  B('wall', 19, 7, 12, 5.5, 0.8, 24); B('block', -30, 14, 5, 5, 5, 12); B('block', 25, 24, 7, 3, 4, -20); B('wall', -24, -4, 0.8, 9, 12, 8); B('block', 34, -28, 8, 11, 8, 0); B('block', -42, 34, 9, 7, 6, 0);
+  return m;
+}
+</script>
+<script>
+/* ============================================================================
+   RANDOM — una pieza distinta cada vez, siempre tocable: afinada, sin choques
+   entre altavoces, poles y bloques, y con el oyente a salvo.
+   Cada pieza elige un ambiente (luz + fog + colores de foco), un telón de fondo,
+   uno a tres conjuntos de objetos y una coreografía de focos.
+   ========================================================================== */
+// sun, amb y fog son rangos; back = el sol queda detrás de la escena, a contraluz
+const MOODS = [
+  { id: 'noon', sun: [2, 3], c: ['#ffffff', '#fff4e2'], el: [42, 68], amb: [0.3, 0.5], fog: [2, 12], fc: ['#b3b6b8', '#aeb9c4'], l: ['#ffe3c4', '#ffffff'], on: 0.3 },
+  { id: 'golden', sun: [1.5, 2.4], c: ['#ffb066', '#ff9c52'], el: [6, 15], amb: [0.22, 0.38], fog: [22, 42], fc: ['#b58a68', '#a98470'], l: ['#ff7a35', '#ffd9a8'], on: 0.6, back: 1 },
+  { id: 'blackout', sun: [0, 0], c: ['#9fb6d6'], el: [40, 60], amb: [0.1, 0.16], fog: [30, 48], fc: ['#77797c', '#7b746d'], l: ['#ffffff', '#ffe0b8'], on: 1 },
+  { id: 'red', sun: [0, 0.12], c: ['#ff6a4a'], el: [20, 50], amb: [0.1, 0.22], fog: [28, 50], fc: ['#8c3026', '#7a2a26'], l: ['#ff2a18', '#ff5136', '#ffe9dc'], on: 0.95 },
+  { id: 'whiteout', sun: [0.5, 1], c: ['#ffffff'], el: [50, 85], amb: [0.7, 1], fog: [56, 70], fc: ['#cfd1d0', '#c6c9cc'], l: ['#ffffff', '#ff3b22'], on: 0.8 },
+  { id: 'moon', sun: [0.3, 0.6], c: ['#86a8e0', '#a5bfe8'], el: [22, 55], amb: [0.1, 0.2], fog: [14, 34], fc: ['#4f6480', '#566479'], l: ['#ffa040', '#ffbf6e'], on: 0.85, back: 1 },
+  { id: 'sodium', sun: [0, 0.1], c: ['#ffb066'], el: [30, 60], amb: [0.14, 0.22], fog: [34, 56], fc: ['#8a6238', '#7d5a3a'], l: ['#ff9420', '#ffb347'], on: 1 },
+  { id: 'duotone', sun: [0, 0.08], c: ['#c0c8ff'], el: [30, 60], amb: [0.14, 0.22], fog: [32, 50], fc: ['#54606e', '#5e5868'], l: ['#19c8d8', '#ff2f6d'], on: 1 },
+  { id: 'acid', sun: [0, 0.15], c: ['#e6ffb0'], el: [30, 70], amb: [0.14, 0.24], fog: [30, 52], fc: ['#56653f', '#5f6a48'], l: ['#c8ff3a', '#f4ffd8'], on: 0.95 },
+  { id: 'dust', sun: [1.2, 2], c: ['#ffcf96'], el: [16, 34], amb: [0.4, 0.6], fog: [46, 62], fc: ['#a8896a', '#9d8065'], l: ['#ffe3c4', '#ff6a3c'], on: 0.5, back: 1 },
+  { id: 'overcast', sun: [0.15, 0.4], c: ['#e8edf2'], el: [50, 80], amb: [0.6, 0.9], fog: [10, 30], fc: ['#a3a8ab', '#989da0'], l: ['#ff4a2c', '#ffffff'], on: 0.5 }
+];
+const BACKDROPS = ['skyline', 'fins', 'portal', 'steps', 'wave', 'monolith', 'canyon', 'none'];
+const SETS = ['colonnade', 'ring', 'corridor', 'stairs', 'dominoes', 'floating', 'stack', 'maze', 'gates', 'scatter'];
+const RIGS = ['search', 'cross', 'backlight', 'wash', 'parallel', 'objects', 'pools'];
+const lastPick = {};
+// elige al azar sin repetir lo de la vez anterior
+function fresh(k, list) { let v; do v = list[Math.floor(Math.random() * list.length)]; while (v === lastPick[k] && list.length > 1); return lastPick[k] = v; }
+function randomModel() {
+  const R = Math.random, U = (a, b) => a + (b - a) * R(), I = (a, b) => Math.floor(U(a, b + 1)), P = a => a[I(0, a.length - 1)], half = v => Math.round(v * 2) / 2;
+  const m = newModel(), S = m.space, L = m.listener, keep = comp.m; comp.m = m;            // las advertencias leen el voltaje de comp.m
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+  m.title = cap(P(['iron', 'grey', 'slow', 'hollow', 'heavy', 'red', 'silent', 'broken', 'northern', 'circular', 'magnetic', 'wet', 'parallel', 'late', 'distant', 'static'])) + ' ' + cap(P(['orbit', 'turbine', 'yard', 'swarm', 'foundry', 'carousel', 'tide', 'engine', 'choir', 'pendulum', 'reactor', 'siren', 'highway', 'quarry', 'machine', 'drift']));
+  // ambiente
+  const A = fresh('mood', MOODS); m.mood = A.id;
+  Object.assign(S, { sun: +U(...A.sun).toFixed(2), sunColor: P(A.c), el: I(...A.el), amb: +U(...A.amb).toFixed(2), fog: I(...A.fog), fogColor: P(A.fc), temp: I(2, 32), hum: I(25, 85) });
+  // muros del recinto: campo abierto, parapeto, patio o pozo
+  S.perim = P([0, I(2, 4), I(7, 13), I(7, 13), I(16, 30), I(16, 30)]); S.roof = S.perim >= 7 && R() < 0.3;
+  // oyente
+  if (R() < 0.75) Object.assign(L, { mode: 'area', w: I(14, 40), d: I(8, 24) });
+  L.x = I(-12, 12); L.z = I(14, 32); L.dir = Math.round((Math.atan2(-L.x, L.z) * 180 / Math.PI + 360) % 360);
+  S.az = A.back ? (L.dir + I(-38, 38) + 360) % 360 : I(0, 359);
+
+  const root = U(49, 98), chord = P([[1, 1.5, 2, 3, 4], [1, 1.2, 1.5, 1.8, 2.25], [1, 1.25, 1.5, 1.875, 2.25], [1, 1.125, 1.5, 1.6875, 2.25], [1, 1.3333, 1.7778, 2, 2.6667], [1, 1.0595, 1.5, 2, 2.1189], [1, 1.01, 1.5, 1.515, 2]]);
+  const segD = (p, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t); };
+  const orbit = s => Math.max(...s.speakers.map(k => kinematics(s, k, 343).r)), edges = s => s.type === 1 ? [] : s.poles.map((p, i) => [p, s.poles[(i + 1) % s.poles.length]]);
+  const inside = (b, x, z, g) => inBlock(b, x, b.y + b.h / 2, z, g);
+
+  // ---- concreto
+  const mk = (x, z, w, h, d, rot = 0, y = 0) => ({ ...newBlock(Math.min(w, d) <= 1.3 && h > 1.3 ? 'wall' : 'block', half(x), half(z)), w: +w.toFixed(1), h: +h.toFixed(1), d: +d.toFixed(1), rot: Math.round(((rot + 180) % 360 + 360) % 360 - 180), y: +y.toFixed(1) });
+  const pts = (b, n) => { const r = rad(b.rot), c = Math.cos(r), q = Math.sin(r), o = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const u = (i / n - 0.5) * b.w, v = (j / n - 0.5) * b.d; o.push([b.x + u * c - v * q, b.z + u * q + v * c]); } return o; };
+  const crosses = (a, b) => a.y < b.y + b.h && b.y < a.y + a.h && (pts(a, 6).some(([x, z]) => inside(b, x, z, 0.4)) || pts(b, 6).some(([x, z]) => inside(a, x, z, 0.4)));
+  const clear = (s, b) => !(s.poles.some(p => b.y < p.h + 2 && inside(b, p.x, p.z, 1.4)) || warnings({ space: S, blocks: [b] }, s, 343).length || edges(s).some(([p, q]) => { for (let t = 0; t <= 1; t += 0.02) if (inBlock(b, p.x + (q.x - p.x) * t, p.h + TOP + (q.h - p.h) * t, p.z + (q.z - p.z) * t, 1.2)) return true; return false; }));
+  const view = rad(L.dir);
+  function ok(b, others) {
+    if (pts(b, 1).some(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) > 49)) return false;
+    if (b.y < 3 && inside(b, L.x, L.z, 3.5)) return false;
+    // nada alto justo delante de los ojos al entrar
+    if (b.y < 3 && b.h > 2 && pts(b, 4).some(([x, z]) => { const dx = x - L.x, dz = z - L.z, d = Math.hypot(dx, dz); return d < 11 && (dx * Math.sin(view) - dz * Math.cos(view)) / d > 0.8; })) return false;
+    return m.systems.every(s => clear(s, b)) && !others.some(o => crosses(b, o));
+  }
+  const room = n => m.blocks.length + n <= 30;
+  // conjunto entero o nada (dinteles, pilas)
+  const whole = list => { const prev = [...m.blocks]; if (!room(list.length) || !list.every(b => ok(b, prev))) return 0; m.blocks.push(...list); return list.length; };
+  // conserva las piezas que caben, como una ruina
+  const partial = (list, min = 0.6) => { const prev = [...m.blocks], k = list.filter(b => ok(b, prev)); if (!k.length || !room(k.length) || k.length < list.length * min) return 0; m.blocks.push(...k); return k.length; };
+
+  const BACK = {
+    none() {},
+    skyline() { const l = []; for (let x = -44; x < 40;) { const w = half(U(4.5, 11)); l.push(mk(x + w / 2, -45, w - 0.6, U(4, 24), U(4, 7))); x += w + (R() < 0.25 ? 4 : 0); } partial(l); },
+    fins() { const h = U(9, 20), a = P([0, 0, 25, -25]), l = []; for (let x = -40; x <= 40; x += 10) l.push(mk(x, -42, 0.9, h * U(0.85, 1.1), 9, a)); partial(l); },
+    portal() { const h = U(9, 16), g = U(8, 16), c = U(-14, 14), a = c - g / 2 + 45, b = 45 - c - g / 2; whole([mk(-45 + a / 2, -43, a, h, 2.5), mk(45 - b / 2, -43, b, h, 2.5), mk(c, -43, g + 8, U(3, 6), 3.5, 0, h)]); },
+    steps() { const n = I(4, 6), k = U(1.4, 2.8), w = U(50, 88), l = []; for (let i = 0; i < n; i++) l.push(mk(0, -47 + i * 3, w - i * P([0, 5]), k * (n - i), 2.9)); whole(l); },
+    wave() { const f = U(0.7, 1.6), q = U(0, 6), H = U(8, 14), l = []; for (let i = 0; i < 11; i++) l.push(mk(-42.5 + i * 8.5, -44 + 2.5 * Math.cos(i * f + q), 7.6, H * (1 + 0.75 * Math.sin(i * f + q)), 1.6)); partial(l); },
+    monolith() { const w = U(16, 40); whole([mk(U(-18, 18), -44, w, U(16, 28), U(3, 7), P([0, 0, 8, -8]))]); },
+    canyon() { const h = U(10, 22), l = []; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) l.push(mk(s * U(40, 44), -40 + i * 15, U(5, 9), h * U(0.5, 1.15), 12)); partial(l, 0.5); }
+  };
+  const SET = {
+    colonnade(x, z, a) { const n = I(4, 7), g = U(5, 7), w = U(8, 13), h = U(5, 14), t = U(1, 2), l = [], c = Math.cos(rad(a)), s = Math.sin(rad(a)); for (const q of [-0.5, 0.5]) for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * g; l.push(mk(x + u * c - q * w * s, z + u * s + q * w * c, t, h, t, a)); } return partial(l, 0.7); },
+    ring(x, z) { const n = I(7, 12), r = U(9, 17), h = U(3, 9), w = U(1.6, 3.2), l = []; for (let i = 0; i < n; i++) { const t = i / n * 360; l.push(mk(x + r * Math.cos(rad(t)), z + r * Math.sin(rad(t)), 0.9, h * U(0.8, 1.2), w, t)); } return partial(l, 0.65); },
+    corridor(x, z, a) { const n = U(14, 30), g = U(4, 8), h = U(4, 11), c = Math.cos(rad(a)), s = Math.sin(rad(a)); return whole([mk(x - g / 2 * s, z + g / 2 * c, n, h, 0.8, a), mk(x + g / 2 * s, z - g / 2 * c, n, h * U(0.5, 1), 0.8, a)]); },
+    stairs(x, z, a) { const n = I(6, 9), k = U(0.7, 1.5), bend = P([0, 0, 14, -14]), l = []; let q = a; for (let i = 0; i < n; i++) { l.push(mk(x, z, 2.4, k * (i + 1), 6, q)); x += 3.3 * Math.cos(rad(q)); z += 3.3 * Math.sin(rad(q)); q += bend; } return partial(l, 0.8); },
+    dominoes(x, z, a) { const n = I(6, 10), g = U(3, 4.5), h = U(4, 9), tw = U(-14, 14), l = []; for (let i = 0; i < n; i++) { const u = (i - n / 2) * g; l.push(mk(x + u * Math.cos(rad(a)), z + u * Math.sin(rad(a)), 0.6, h, 5, a + i * tw)); } return partial(l, 0.7); },
+    floating(x, z) { const n = I(3, 6), l = []; for (let i = 0; i < n; i++) l.push(mk(x + U(-16, 16), z + U(-14, 14), U(6, 15), U(0.6, 1.4), U(5, 12), P([0, 90, I(-30, 30)]), U(4.5, 15))); const k = []; for (const b of l) if (!k.some(o => crosses(b, o))) k.push(b); return partial(k, 0.5); },
+    stack(x, z, a) { const n = I(2, 4), l = []; let y = 0, w = U(5, 8); for (let i = 0; i < n; i++) { const h = U(2, 4.5); l.push(mk(x + U(-0.5, 0.5), z + U(-0.5, 0.5), w, h, w * U(0.8, 1), a + I(-28, 28), y)); y = +(y + +h.toFixed(1)).toFixed(1); w *= U(0.65, 1.12); } return whole(l); },
+    maze(x, z) { const g = U(7, 9), h = U(2.4, 5), l = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (R() < 0.85) l.push(mk(x + i * g, z + j * g, g * 0.8, h * U(0.8, 1.2), 0.6, P([0, 90]))); return partial(l, 0.6); },
+    gates(x, z, a) { const n = I(2, 4), w = U(6, 10), h = U(5, 9), g = U(6, 9); let k = 0; for (let i = 0; i < n; i++) { const c = Math.cos(rad(a)), s = Math.sin(rad(a)), u = (i - (n - 1) / 2) * g, X = x - u * s, Z = z + u * c; k += whole([mk(X - w / 2 * c, Z - w / 2 * s, 1.4, h, 1.4, a), mk(X + w / 2 * c, Z + w / 2 * s, 1.4, h, 1.4, a), mk(X, Z, w + 2.4, 1.4, 1.8, a, +h.toFixed(1))]); } return k; },
+    scatter(x, z) { const l = []; for (let i = I(3, 7); i > 0; i--) l.push(R() < 0.5 ? mk(U(-42, 42), U(-34, 42), U(6, 18), U(3, 10), P([0.5, 0.9, 1.3]), P([0, 90, I(-60, 60)])) : mk(U(-42, 42), U(-34, 42), U(2, 8), U(2, 13), U(2, 8), P([0, I(-45, 45)]))); const k = []; for (const b of l) if (!k.some(o => crosses(b, o))) k.push(b); return partial(k, 0.4); }
+  };
+  BACK[m.back = fresh('back', BACKDROPS)]();
+  function fits(s) {
+    if (warnings(m, s, core.speedOfSound(S.temp)).length) return false;
+    if (s.poles.some(p => Math.hypot(p.x - L.x, p.z - L.z) < 4 || m.blocks.some(b => inside(b, p.x, p.z, 1.4)))) return false;
+    if (s.poles.some((p, i) => s.poles.some((q, j) => j > i && Math.hypot(p.x - q.x, p.z - q.z) < 7))) return false;
+    if (s.speakers.some(k => kinematics(s, k, 343).y < 2.8)) return false;
+    for (const o of m.systems) {
+      if (o === s) continue; if (s.poles.some(p => o.poles.some(q => Math.hypot(p.x - q.x, p.z - q.z) < 3.5))) return false;
+      for (const [a, b] of [[s, o], [o, s]]) if (a.type === 1) { const r = orbit(a) + 1.2, c = a.poles[0]; if (b.type === 1 ? Math.hypot(c.x - b.poles[0].x, c.z - b.poles[0].z) < r + orbit(b) : edges(b).some(([p, q]) => segD(c, p, q) < r + 2.5)) return false; }
+    }
+    return true;
+  }
+  const types = [1, P([2, 3]), P([1, 2, 3]), P([1, 1, 2, 3]), P([1, 2])].slice(0, I(S.amb < 0.25 ? 3 : 2, 5)); let spk = 0;
+  const count = {};
+  for (const type of types) for (let tries = 0; tries < 60; tries++) {
+    const pts = []; let c = { x: I(-34, 34), z: I(-36, 14) };
+    if (type === 1) pts.push(c);
+    else if (type === 2) { const a = U(0, 6.283), d = U(14, 42); pts.push(c, { x: half(c.x + d * Math.cos(a)), z: half(c.z + d * Math.sin(a)) }); }
+    else { const n = I(3, 6), a = U(9, 28), b = U(8, 20), o = U(0, 6.283); for (let i = 0; i < n; i++) { const t = o + (i + U(-0.22, 0.22)) / n * 6.283, q = U(0.75, 1.1); pts.push({ x: half(c.x + a * q * Math.cos(t)), z: half(c.z + b * q * Math.sin(t)) }); } }
+    if (pts.some(p => Math.abs(p.x) > 44 || Math.abs(p.z) > 44)) continue;
+    const s = newSystem(type, pts); s.dir = P([1, -1]); s.accel = +U(1.5, 12).toFixed(1); s.poles.forEach(p => { p.h = half(U(5, 11)); p.mast = P(['truss', 'post']); });
+    const n = type === 1 ? P([1, 1, 2, 2, 3]) : P([1, 1, 2]), oct = P([1, 2, 2, 4]), wave = P([0, 0, 1, 1, 2, 3]), cord = type === 1 ? U(2.5, 11) : U(0.6, 2);
+    s.speakers = Array.from({ length: n }, (_, i) => { const f = root * oct * P(chord), w = R() < 0.75 ? wave : I(0, 3); return Object.assign(newSpeaker(+f.toFixed(2), +(type === 1 && R() < 0.4 ? cord * U(0.5, 1) : cord).toFixed(1)), { wave: w, level: Math.round(97 - [0, 1, 7, 6][w] - (f > 400 ? 3 : 0) + (f < 110 && w < 2 ? 6 : 0) - types.length) }); });
+    const v = P([U(6, 18), U(18, 42), U(30, 70)]); s.pulley = +U(0.5, 1.2).toFixed(2); s.rpm = Math.round((type === 1 ? v / (Math.max(...s.speakers.map(k => k.cord)) + core.HUB) : Math.min(v, 45) / s.pulley) * 60 / (2 * Math.PI));
+    if (spk + n > 10 || !fits(s)) continue;
+    count[type] = (count[type] || 0) + 1; s.name = ['', '1 pole', '2 poles', 'Circuit'][type] + ' ' + String.fromCharCode(64 + count[type]);
+    m.systems.push(s); spk += n; break;
+  }
+  // uno a tres conjuntos de objetos
+  m.sets = [];
+  for (let n = P([1, 2, 2, 3]); n > 0; n--) { const k = fresh('set', SETS); for (let t = 0; t < 40; t++) if (SET[k](U(-32, 32), U(-28, 34), P([0, 90, I(-80, 80)]))) { m.sets.push(k); break; } }
+
+  // ---- focos: todos siguen una misma idea
+  const rig = m.rig = fresh('rig', S.roof ? RIGS.filter(k => k !== 'search') : RIGS), [key, ...rest] = A.l, poles = m.systems.flatMap(s => s.poles).sort(() => R() - 0.5), sweep = I(0, 359), lean = S.roof ? -I(8, 35) : I(-35, 40), dark = S.amb < 0.25; let lit = 0;
+  const aim = (p, x, y, z) => ({ pan: Math.round((Math.atan2(x - p.x, p.z - z) * 180 / Math.PI + 720) % 360), tilt: clamp(Math.round(Math.atan2(y - p.h + 0.7, Math.max(0.5, Math.hypot(x - p.x, z - p.z))) * 180 / Math.PI), -85, 80) });
+  const targets = m.blocks.filter(b => b.h > 2);
+  poles.forEach((p, i) => {
+    if (lit >= 14 || (R() > A.on && !(i === 0))) return; lit++;
+    const near = targets.length ? targets.reduce((a, b) => Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b) : { x: 0, y: 0, h: 4, z: -48 }, obj = targets.length ? P(targets) : near;
+    const o = {
+      search: () => ({ pan: I(0, 359), tilt: I(18, 72), beam: I(6, 14), power: I(140, 200) * 10 }),
+      cross: () => ({ ...aim(p, U(-6, 6), 1, U(-8, 4)), beam: I(14, 28), power: I(90, 170) * 10 }),
+      backlight: () => ({ ...aim(p, L.x + U(-9, 9), U(2, 7), L.z), beam: I(18, 40), power: I(70, 140) * 10 }),
+      wash: () => ({ ...aim(p, near.x, near.y + near.h * 0.55, near.z), beam: I(70, 110), power: I(110, 200) * 10 }),
+      parallel: () => ({ pan: sweep, tilt: lean, beam: I(12, 22), power: I(100, 180) * 10 }),
+      objects: () => ({ ...aim(p, obj.x, obj.y + obj.h * U(0.3, 0.8), obj.z), beam: I(16, 42), power: I(100, 200) * 10 }),
+      pools: () => ({ pan: I(0, 359), tilt: -I(66, 85), beam: I(36, 74), power: I(50, 120) * 10 })
+    }[dark && i % 3 === 2 ? P(['wash', 'backlight', 'objects']) : R() < 0.85 ? rig : P(RIGS)]();
+    o.power = clamp(Math.round(o.power * (dark ? 1 : 1.2)), 0, 2000);
+    Object.assign(p.lamp, { on: true, color: m.mood === 'duotone' ? A.l[i % 2] : R() < 0.7 || !rest.length ? key : P(rest), ...o });
+  });
+  comp.m = keep; const tag = [m.mood, m.back, m.rig, m.sets.join('+')].join(' '); delete m.mood; delete m.back; delete m.rig; delete m.sets; randomModel.last = tag; return m;
+}
+</script>
+<script>
+/* ============================================================================
+   HORMIGÓN — texturas procedurales (sin imágenes externas), repetibles.
+   floor: losa fisurada con manchas.  wall: encofrado con juntas y pasamuros.
+   plain: enlucido liso, para la interfaz.
+   ========================================================================== */
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function noiseField(N, per, seed) {
+  const r = rng(seed), g = Float32Array.from({ length: per * per }, r), o = new Float32Array(N * N), X = [], S = [];
+  for (let i = 0; i < N; i++) { const x = i / N * per, k = x | 0, f = x - k; X.push(k); S.push(f * f * (3 - 2 * f)); }
+  for (let y = 0; y < N; y++) {
+    const a = X[y] * per, b = (X[y] + 1) % per * per, t = S[y];
+    for (let x = 0; x < N; x++) { const c = X[x], d = (c + 1) % per, s = S[x], p = g[a + c] + (g[a + d] - g[a + c]) * s, q = g[b + c] + (g[b + d] - g[b + c]) * s; o[y * N + x] = p + (q - p) * t; }
+  }
+  return o;
+}
+function fbm(N, per, oct, seed, gain = 0.55) {
+  const o = new Float32Array(N * N); let a = 1, s = 0;
+  for (let k = 0; k < oct; k++) { const n = noiseField(N, Math.min(N, per << k), seed + k * 17); for (let i = 0; i < o.length; i++) o[i] += n[i] * a; s += a; a *= gain; }
+  for (let i = 0; i < o.length; i++) o[i] /= s;
+  return o;
+}
+const texCache = {};
+function concrete(kind, N = 1024) {
+  const id = kind + N; if (texCache[id]) return texCache[id];
+  const big = fbm(N, 3, 5, kind === 'floor' ? 11 : 71), mid = fbm(N, 12, 5, 23, 0.65), fine = noiseField(N, N >> 1, 5), H = new Float32Array(N * N), C = new Float32Array(N * N * 3), R = rng(9);
+  for (let i = 0; i < N * N; i++) {
+    const b = big[i] - 0.5, m = mid[i] - 0.5, f = fine[i] - 0.5; let v, w;
+    if (kind === 'floor') { const pale = clamp((mid[i] * 0.6 + big[i] * 0.6 - 0.62) * 9, 0, 1); v = 0.36 + b * 0.35 + m * 0.3 + f * 0.09 + pale * 0.13; w = 0.02 * (1 - pale) + b * 0.035; H[i] = m * 1.4 + f * 0.35 + pale * 0.35; }
+    else { v = 0.53 + b * 0.24 + m * 0.18 + f * 0.05; w = 0.018 + b * 0.05; H[i] = m * 0.5 + f * 0.18; }
+    C[i * 3] = v + w; C[i * 3 + 1] = v; C[i * 3 + 2] = v - w * 1.2;
+  }
+  const mul = (i, k) => { C[i * 3] *= k; C[i * 3 + 1] *= k; C[i * 3 + 2] *= k; };
+  if (kind === 'floor') {                         // fisuras: bordes de Voronoi deformados, sólo en algunas zonas
+    const P = 9, px = [], py = []; for (let i = 0; i < P * P; i++) { px.push(R()); py.push(R()); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, mask = clamp((big[i] - 0.47) * 9, 0, 1); if (!mask) continue;
+      const u = x / N * P + (mid[i] - 0.5) * 1.1, v = y / N * P + (mid[(i + 7777) % (N * N)] - 0.5) * 1.1, cu = Math.floor(u), cv = Math.floor(v); let a = 9, b = 9;
+      for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const q = ((cv + j + P) % P) * P + (cu + k + P) % P, dx = cu + k + px[q] - u, dy = cv + j + py[q] - v, d = dx * dx + dy * dy; if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+      const e = Math.sqrt(b) - Math.sqrt(a), c = clamp(1 - e / 0.055, 0, 1) * mask; if (c > 0) { mul(i, 1 - 0.55 * c); H[i] -= c * 1.1; }
+    }
+  } else if (kind === 'wall') {                   // tablero de encofrado 2 × 2 por baldosa, con 4 pasamuros
+    const h = N / 2;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, sx = Math.min(x % h, h - x % h), sy = Math.min(y % h, h - y % h), s = Math.min(sx, sy);
+      const tone = 0.95 + 0.1 * [0.2, 0.75, 1, 0.4][(y / h | 0) * 2 + (x / h | 0)]; mul(i, tone);
+      if (s < 3) { mul(i, 0.62); H[i] -= 1.1; } else if (s < 12) mul(i, 0.94);
+      const hx = Math.abs(Math.abs(x % h - h / 2) - h * 0.27), hy = Math.abs(Math.abs(y % h - h / 2) - h * 0.27), q = Math.hypot(hx, hy), rr = N * 0.0075;
+      if (q < rr) { mul(i, 0.34); H[i] -= 2; } else if (q < rr * 1.6) mul(i, 0.86);
+    }
+    for (let n = 0; n < N * 0.55; n++) {           // chorreos verticales y coqueras
+      const x0 = R() * N | 0, y0 = R() * N | 0, len = N * (0.05 + R() * 0.2), wd = 1 + R() * 5, k = 0.03 + R() * 0.05;
+      if (n % 4 === 0) for (let y = 0; y < len; y++) for (let x = 0; x < wd; x++) mul(((y0 + y) % N) * N + (x0 + x) % N, 1 - k * (1 - y / len));
+      else { const r = 0.7 + R() * R() * N * 0.0035; for (let y = -r | 0; y <= r; y++) for (let x = -r | 0; x <= r; x++) if (x * x + y * y < r * r) { const i = ((y0 + y + N) % N) * N + (x0 + x + N) % N; mul(i, 0.55); H[i] -= 1; } }
+    }
+  }
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const col = mk(), nor = mk(), g1 = col.getContext('2d'), g2 = nor.getContext('2d'), d1 = g1.createImageData(N, N), d2 = g2.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, q = i * 4, dx = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N], dy = H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x], l = 1 / Math.hypot(dx, dy, 1);
+    for (let k = 0; k < 3; k++) d1.data[q + k] = clamp(C[i * 3 + k] * 255, 0, 255);
+    d2.data[q] = (-dx * l * 0.5 + 0.5) * 255; d2.data[q + 1] = (dy * l * 0.5 + 0.5) * 255; d2.data[q + 2] = (l * 0.5 + 0.5) * 255; d1.data[q + 3] = d2.data[q + 3] = 255;
+  }
+  g1.putImageData(d1, 0, 0); g2.putImageData(d2, 0, 0);
+  return texCache[id] = { color: col, normal: nor };
+}
+</script>
+<script>
+/* ============================================================================
+   AUDIO — lleva el motor a un AudioWorklet. Si el navegador no deja cargarlo,
+   el mismo motor corre en un ScriptProcessor.
+   ========================================================================== */
+const audio = {
+  ctx: null, node: null, ids: null, last: null, playing: false,
+  async init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { this.ctx = new AC({ sampleRate: 48000, latencyHint: 'interactive' }); } catch { this.ctx = new AC(); }
+    const src = `${dopplerCore}
+      registerProcessor('doppler', class extends AudioWorkletProcessor {
+        constructor() { super(); this.C = dopplerCore(sampleRate); this.e = null; this.n = 0;
+          this.port.onmessage = ({ data: m }) => {
+            if (m.start) { this.e = new this.C.Engine(); this.e.run = true; }
+            if (!this.e) return;
+            if (m.scene) { this.e.setScene(m.scene); this.port.postMessage({ ids: this.e.ids() }); }
+            if (m.listener) this.e.setListener(m.listener);
+            if (m.stop) this.e.volT = 0;
+            if (m.idle) this.e = null;
+          }; }
+        process(i, o) { const c = o[0]; if (!this.e || !this.e.Lset) return true;
+          this.e.process(c[0], c[1] || c[0], c[0].length);
+          if (++this.n % 4 === 0) { const a = this.e.report(); this.port.postMessage({ t: currentTime, a }, [a.buffer]); }
+          return true; }
+      });`;
+    let ok = false;
+    if (this.ctx.audioWorklet) for (const url of [() => URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(src)]) {
+      try { await this.ctx.audioWorklet.addModule(url()); ok = true; break; } catch { /* siguiente vía */ }
+    }
+    if (ok) {
+      const n = this.node = new AudioWorkletNode(this.ctx, 'doppler', { numberOfInputs: 0, outputChannelCount: [2] });
+      n.port.onmessage = e => this.receive(e.data); this.send = (m) => n.port.postMessage(m);
+    } else {
+      const C = dopplerCore(this.ctx.sampleRate), n = this.node = this.ctx.createScriptProcessor(1024, 0, 2); let e = null;
+      n.onaudioprocess = ev => { const l = ev.outputBuffer.getChannelData(0), r = ev.outputBuffer.getChannelData(1); if (!e || !e.Lset) { l.fill(0); r.fill(0); return; } e.process(l, r, l.length); this.receive({ t: this.ctx.currentTime, a: e.report() }); };
+      this.send = m => { if (m.start) { e = new C.Engine(); e.run = true; } if (!e) return; if (m.scene) { e.setScene(m.scene); this.receive({ ids: e.ids() }); } if (m.listener) e.setListener(m.listener); if (m.stop) e.volT = 0; if (m.idle) e = null; };
+    }
+    this.node.connect(this.ctx.destination);
+  },
+  receive(m) { if (m.ids) this.ids = m.ids; if (m.a) this.last = m; },
+  async start(model, listener) {
+    await this.init(); clearTimeout(this.timer); this.last = null; this.playing = true;
+    this.send({ start: 1 }); this.send({ scene: compile(model) }); this.send({ listener });
+    // resume() puede quedar pendiente si el navegador espera otro gesto: no bloquea
+    this.ctx.resume();
+  },
+  scene(model) { if (this.playing) this.send({ scene: compile(model) }); },
+  listener(l) { if (this.playing) this.send({ listener: l }); },
+  stop() {
+    if (!this.playing) return; this.playing = false; this.send({ stop: 1 });
+    this.timer = setTimeout(() => { this.send({ idle: 1 }); this.ctx.suspend(); this.last = null; }, 350);
+  }
+};
+
+/* Estado del movimiento para dibujar. Con audio, lo dicta el motor; en silencio, uno propio. */
+class Motion {
+  constructor(model) { this.spk = new Map(); this.sys = new Map(); this.setModel(model); }
+  setModel(m) { this.model = m; this.spk.clear(); this.sys.clear(); this.type = new Map(m.systems.map(s => [s.id, s])); if (this.eng) this.eng.setScene(compile(m)); }
+  silent() { this.eng = new core.Engine(); this.eng.run = true; this.eng.setScene(compile(this.model)); this.eng.motion(8); return this; }
+  read(a, ids, dt) {
+    let i = 0;
+    const owner = new Map(); for (const s of this.model.systems) for (const k of s.speakers) owner.set(k.id, s);
+    const off = ids.spk.length * 9, sy = new Map(ids.sys.map((id, j) => [id, off + j * 3]));
+    for (const id of ids.spk) {
+      const s = owner.get(id), q = { x: a[i], y: a[i + 1], z: a[i + 2], vx: a[i + 3], vy: a[i + 4], vz: a[i + 5], ratio: a[i + 6], dist: a[i + 7], occ: a[i + 8] }; i += 9; if (!s) continue;
+      if (s.type === 1) { const p = s.poles[0], w = a[sy.get(s.id) + 2] || 0, c = Math.cos(w * dt), n = Math.sin(w * dt), dx = q.x - p.x, dz = q.z - p.z; q.x = p.x + dx * c - dz * n; q.z = p.z + dx * n + dz * c; q.w = w; }
+      else { q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; }
+      this.spk.set(id, q);
+    }
+    for (const [id, j] of sy) { const s = this.type.get(id); if (s) this.sys.set(id, { ang: a[j] + a[j + 2] * dt, s: a[j + 1] + a[j + 2] * s.pulley * dt, om: a[j + 2] }); }
+  }
+  update(dt) {
+    if (this.eng) { this.eng.motion(Math.min(dt, 0.05)); this.read(this.eng.report(), this.eng.ids(), 0); }
+    else if (audio.last && audio.ids && audio.last.a.length === audio.ids.spk.length * 9 + audio.ids.sys.length * 3) this.read(audio.last.a, audio.ids, clamp(audio.ctx.currentTime - audio.last.t, 0, 0.05));
+    return this;
+  }
+}
+</script>
+<script>
+/* ============================================================================
+   ESPACIO 3D — construye con three.js la instalación que describe el modelo.
+   ========================================================================== */
+let THREE = null, FX = null;
+async function loadThree() {
+  if (THREE) return;
+  const [t, a, b, c, d] = await Promise.all([import('three'), import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+  FX = { EffectComposer: a.EffectComposer, RenderPass: b.RenderPass, UnrealBloomPass: c.UnrealBloomPass, OutputPass: d.OutputPass }; THREE = t;
+}
+
+class Space3D {
+  constructor(canvas, model, { shadows = true, tape = false } = {}) {
+    this.model = model; this.canvas = canvas;
+    const R = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = shadows; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(72, 1, 0.08, 600); this.cam.rotation.order = 'YXZ';
+    this.trash = []; this.tubes = []; this.boxes = []; this.anim = []; this.V = (x, y, z) => new THREE.Vector3(x, y, z);
+    this.materials(); this.light(); this.architecture(); if (tape) this.tape();
+    for (const b of model.blocks) this.block(b);
+    this.spots = 0; for (const s of model.systems) this.system(s);
+    this.flush();
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    this.fx = new FX.EffectComposer(R, rt); this.fx.addPass(new FX.RenderPass(this.scene, this.cam));
+    this.bloom = new FX.UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.7, 0.92); this.fx.addPass(this.bloom); this.fx.addPass(new FX.OutputPass());
+    this.pr = Math.min(1.5, window.devicePixelRatio || 1); this.ft = 16; this.fn = 0; this.resize();
+  }
+  resize() {
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.w = w; this.h = h;
+    this.r.setPixelRatio(this.pr); this.r.setSize(w, h, false); this.fx.setPixelRatio(this.pr); this.fx.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+  }
+
+  materials() {
+    const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const conc = (kind, n) => {
+      const c = concrete(kind), m = new THREE.MeshStandardMaterial({ map: tex(c.color, true), normalMap: tex(c.normal), roughness: 0.93, metalness: 0, normalScale: new THREE.Vector2(n, n), envMapIntensity: 0.4 });
+      // variación a gran escala para que la baldosa no se note
+      m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= 0.6 + 1.6 * texture2D(map, vMapUv * 0.137 + 0.31).g;'); };
+      return m;
+    };
+    const metal = (color, rough, met = 1) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: met });
+    const bc = document.createElement('canvas'); bc.width = 512; bc.height = 32; const g = bc.getContext('2d');
+    g.fillStyle = '#343433'; g.fillRect(0, 0, 512, 32); for (let i = 0; i < 16; i++) { g.fillStyle = '#161616'; g.fillRect(i * 32, 0, 14, 32); g.fillStyle = '#4c4b49'; g.fillRect(i * 32 + 14, 0, 2, 32); } g.fillStyle = '#d8d4c8'; g.fillRect(6, 0, 12, 32);
+    const gc = document.createElement('canvas'); gc.width = gc.height = 256; const q = gc.getContext('2d'); q.fillStyle = '#6a6a6a'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#0c0c0c';
+    for (let r = 6; r < 126; r += 8) { const n = Math.max(6, Math.round(r * 0.8)); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r * 0.13; q.beginPath(); q.arc(128 + r * Math.cos(a), 128 + r * Math.sin(a), 2.3, 0, 7); q.fill(); } }
+    this.beltTex = tex(bc, true);
+    this.M = { floor: conc('floor', 1.0), wall: conc('wall', 0.8), steel: metal('#b4b5b6', 0.36), cast: metal('#d0d0cd', 0.5, 0.75), dark: metal('#262627', 0.5, 0.5), iron: metal('#54524f', 0.62, 0.9), rope: metal('#2a2927', 0.8, 0.2), joint: metal('#1d1b19', 1, 0), grill: new THREE.MeshStandardMaterial({ map: tex(gc, true), roughness: 0.6, metalness: 0.5 }) };
+  }
+  light() {
+    const S = this.model.space, sc = this.scene, lum = clamp(S.amb * 0.75 + S.sun * 0.28, 0.004, 1.6), fc = new THREE.Color(S.fogColor).multiplyScalar(lum);
+    this.lum = lum; sc.fog = new THREE.FogExp2(fc, 0.0006 + Math.pow(S.fog / 100, 1.5) * 0.085);
+    const sky = new THREE.Color(S.fogColor).multiplyScalar(lum * 1.25), a = rad(S.az), e = rad(S.el);
+    const sunDir = this.V(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { h: { value: fc }, z: { value: sky.clone().lerp(new THREE.Color('#5f6a75').multiplyScalar(lum), 0.45) }, s: { value: new THREE.Color(S.sunColor).multiplyScalar(S.sun * 0.55) }, d: { value: sunDir } },
+      vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec3 v; uniform vec3 h, z, s, d; void main(){ vec3 n = normalize(v); float u = max(n.y, 0.); float g = max(dot(n, d), 0.); gl_FragColor = vec4(mix(h, z, pow(u, .55)) + s * (pow(g, 6.) * .35 + pow(g, 90.) * .9), 1.); }'
+    })); this.dome = dome; sc.add(dome);
+    // entorno para los metales
+    const es = new THREE.Scene(), em = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide }), pm = new THREE.PMREMGenerator(this.r);
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(20, 10, 20), [em('#6d6a66'), em('#8b8985'), em('#e6e4df'), em('#37352f'), em('#77746f'), em('#94918c')]));
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 1.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 7, 6.6) })); strip.position.set(3, 4.5, -3); es.add(strip);
+    sc.environment = pm.fromScene(es, 0.03).texture; sc.environmentIntensity = 0.08 + S.amb * 0.95; pm.dispose();
+    sc.add(new THREE.HemisphereLight(new THREE.Color(S.fogColor).lerp(new THREE.Color('#ffffff'), 0.4), '#4a4540', S.amb * 2));
+    const sun = new THREE.DirectionalLight(S.sunColor, S.sun * 3); sun.position.copy(sunDir).multiplyScalar(150); sun.castShadow = S.sun > 0.02;
+    Object.assign(sun.shadow.camera, { left: -72, right: 72, top: 72, bottom: -72, near: 10, far: 320 }); sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sc.add(sun);
+  }
+
+  // caja con UV en metros (una baldosa de textura = `t` m)
+  box(w, h, d, mat, x, y, z, rot = 0, t = 5, cast = true) {
+    const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dim = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]], ox = (x * 0.37 + z * 0.21) % 1;
+    for (let i = 0; i < 24; i++) { const f = i >> 2; uv.setXY(i, uv.getX(i) * dim[f][0] / t + ox, uv.getY(i) * dim[f][1] / t); }
+    const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = rot; m.castShadow = cast; m.receiveShadow = true; this.scene.add(m); return m;
+  }
+  architecture() {
+    const S = this.model.space, H = S.perim >= 1 ? S.perim : 0, M = this.M;
+    const g = new THREE.PlaneGeometry(H ? 101 : 900, H ? 101 : 900), k = (H ? 101 : 900) / 9; g.attributes.uv.array.forEach((v, i, a) => a[i] = v * k);
+    const f = new THREE.Mesh(g, M.floor); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; this.scene.add(f);
+    // juntas de dilatación y canaletas de acero
+    for (let i = -40; i <= 40; i += 10) { this.box(100, 0.012, 0.05, M.joint, 0, 0.004, i, 0, 5, false); this.box(0.05, 0.012, 100, M.joint, i, 0.004, 0, 0, 5, false); }
+    if (!H) return;
+    for (const [x, z, r] of [[0, -51, 0], [0, 51, 0], [-51, 0, 1], [51, 0, 1]]) {
+      r ? this.box(2, H, 104, M.wall, x, H / 2, z) : this.box(100, H, 2, M.wall, x, H / 2, z);
+      for (let i = -37.5; i <= 37.5; i += 25) r ? this.box(0.7, H, 1.6, M.wall, x - Math.sign(x) * 1.3, H / 2, i) : this.box(1.6, H, 0.7, M.wall, i, H / 2, z - Math.sign(z) * 1.3);
+      const top = 1.1; r ? this.box(3.4, top, 104, M.wall, x - Math.sign(x) * 0.6, H + top / 2 - 0.001, z) : this.box(100, top, 3.4, M.wall, x, H + top / 2, z - Math.sign(z) * 0.6);
+      if (H > 4) for (const [dy, e] of [[1.2, 0.09], [1.55, 0.06]]) { const o = 50 - 0.85; r ? this.tube(Math.sign(x) * o, H - dy, -50, Math.sign(x) * o, H - dy, 50, e, 'iron') : this.tube(-50, H - dy, Math.sign(z) * o, 50, H - dy, Math.sign(z) * o, e, 'iron'); }
+    }
+    if (S.roof) {
+      const sl = new THREE.MeshBasicMaterial({ color: new THREE.Color(S.sunColor).multiplyScalar(0.25 + S.sun * 1.6 + S.amb * 0.5), fog: true });
+      const r = this.box(104, 0.6, 104, M.wall, 0, H + 1.6, 0, 0, 5, false); r.receiveShadow = false;
+      for (let i = -40; i <= 40; i += 10) { this.box(100, 1.3, 0.8, M.wall, 0, H + 0.65, i, 0, 5, false); this.box(0.8, 1.3, 100, M.wall, i, H + 0.65, 0, 0, 5, false); }
+      for (let i = -35; i <= 35; i += 10) for (let j = -35; j <= 35; j += 10) if ((Math.round((i + j) / 10) & 1) === 0) { const p = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.7), sl); p.rotation.x = Math.PI / 2; p.position.set(i, H + 1.28, j); this.scene.add(p); }
+    }
+    this.sign(H);
+  }
+  // el título de la pieza, pintado con plantilla en el muro norte
+  sign(H) {
+    if (H < 5 || !this.model.title || this.model.title === 'Untitled') return;
+    const c = document.createElement('canvas'), W = 2048, Ht = Math.round(2048 * Math.min(0.42, (H - 2.5) / 22)); c.width = W; c.height = Ht; const g = c.getContext('2d');
+    const words = this.model.title.toUpperCase().split(/\s+/).slice(0, 8), n = Math.min(words.length, Math.max(1, Math.round(Math.sqrt(words.join(' ').length / 5)))), lines = []; const per = Math.ceil(words.length / n);
+    while (words.length) lines.push(words.splice(0, per).join(' '));
+    g.fillStyle = '#e4dfd4'; g.textBaseline = 'middle'; const lh = Ht / lines.length;
+    lines.forEach((l, i) => { let s = lh * 0.98; g.font = `800 ${s}px Anybody, "Arial Black", sans-serif`; const w = g.measureText(l).width; if (w > W) { s *= W / w; g.font = `800 ${s}px Anybody, "Arial Black", sans-serif`; } g.fillText(l, 0, lh * (i + 0.53)); });
+    g.globalCompositeOperation = 'destination-out'; const R = rng(4); for (let i = 0; i < 9000; i++) { g.globalAlpha = R() * 0.5; const s = R() * R() * 9; g.fillRect(R() * W, R() * Ht, s, s * 0.7); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const h = 22 * Ht / W, p = new THREE.Mesh(new THREE.PlaneGeometry(22, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.85, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
+    p.position.set(0, 0.9 + h / 2, -49.985); p.receiveShadow = true; this.scene.add(p);
+  }
+  // cinta de seguridad pegada al suelo alrededor de la zona de escucha; se lee desde dentro
+  tape() {
+    const L = this.model.listener, W = 0.2, N = 2048, Hc = 192, unit = W * N / Hc, area = L.mode === 'area', lim = this.model.space.perim >= 1 ? 49.2 : 49.8;
+    const c = document.createElement('canvas'); c.width = N; c.height = Hc; const g = c.getContext('2d'), R = rng(21);
+    g.fillStyle = '#f5c800'; g.fillRect(0, 0, N, Hc);
+    for (let i = 0; i < 70; i++) { const x = R() * N, k = R(); g.strokeStyle = k > 0.5 ? 'rgba(255,248,170,.35)' : 'rgba(120,96,0,.2)'; g.lineWidth = 1 + R() * 3; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (R() - 0.5) * 70, Hc); g.stroke(); }
+    const t = 'SECURITY LINE DO NOT CROSS'; g.fillStyle = '#12110e'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '700 178px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+    g.save(); g.translate(N / 2, Hc * 0.83); g.scale(N * 0.93 / g.measureText(t).width, 1); g.fillText(t, 0, 0); g.restore();
+    for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(92,84,68,${R() * 0.3})`; const s = R() * R() * 9; g.fillRect(R() * N, R() * Hc, s * 1.6, s); }
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.anisotropy = 16;
+    const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    // por fuera del límite, para que los pies no la pisen; con punto fijo, un cuadro de 2 m
+    const m = W / 2 + 0.25, hw = area ? L.w / 2 + m : 1, hd = area ? L.d / 2 + m : 1, x0 = Math.max(-lim, L.x - hw), x1 = Math.min(lim, L.x + hw), z0 = Math.max(-lim, L.z - hd), z1 = Math.min(lim, L.z + hd), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    [[cx, z0, x1 - x0, 0], [cx, z1, x1 - x0, Math.PI], [x0, cz, z1 - z0, Math.PI / 2], [x1, cz, z1 - z0, -Math.PI / 2]].forEach(([x, z, len, r], i) => {
+      const l = len + W + 0.12, geo = new THREE.PlaneGeometry(l, W).rotateX(-Math.PI / 2), uv = geo.attributes.uv; for (let k = 0; k < 4; k++) uv.setX(k, (uv.getX(k) - 0.5) * l / unit + 0.5);
+      const o = new THREE.Mesh(geo, mat); o.position.set(x, 0.014 + i * 0.001, z); o.rotation.y = r + (R() - 0.5) * 0.06 / Math.max(2, len); o.receiveShadow = true; this.scene.add(o);
+    });
+  }
+  block(b) { this.box(b.w, b.h, b.d, this.M.wall, b.x, b.y + b.h / 2, b.z, -rad(b.rot), 5); }
+
+  // piezas repetidas: se acumulan y se dibujan instanciadas
+  tube(x1, y1, z1, x2, y2, z2, r, mat = 'steel') {
+    const a = this.V(x1, y1, z1), d = this.V(x2, y2, z2).sub(a), l = d.length();
+    this.tubes.push([mat, new THREE.Matrix4().compose(a.addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(this.V(0, 1, 0), d.clone().normalize()), this.V(r, l, r))]);
+  }
+  bar(w, h, d, x, y, z, mat, rot = 0) { this.boxes.push([mat, new THREE.Matrix4().compose(this.V(x, y, z), new THREE.Quaternion().setFromAxisAngle(this.V(0, 1, 0), rot), this.V(w, h, d))]); }
+  flush() {
+    for (const [list, geo] of [[this.tubes, new THREE.CylinderGeometry(1, 1, 1, 10)], [this.boxes, new THREE.BoxGeometry(1, 1, 1)]]) {
+      const by = {}; for (const [m, x] of list) (by[m] = by[m] || []).push(x);
+      for (const m in by) { const I = new THREE.InstancedMesh(geo, this.M[m], by[m].length); by[m].forEach((x, i) => I.setMatrixAt(i, x)); I.castShadow = I.receiveShadow = true; I.frustumCulled = false; this.scene.add(I); }
+    }
+  }
+  pole(p) {
+    const { x, z, h } = p, M = this.M;
+    this.box(1.9, 0.5, 1.9, M.wall, x, 0.25, z, 0, 5); this.bar(1.3, 0.06, 1.3, x, 0.53, z, 'iron');
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { this.tube(x + a * 0.52, 0.5, z + b * 0.52, x + a * 0.52, 0.66, z + b * 0.52, 0.05); this.tube(x + a * 0.52, 0.56, z + b * 0.52, x + a * 0.52, 0.61, z + b * 0.52, 0.09, 'iron'); }
+    if (p.mast === 'post') { this.bar(0.4, h - 0.56, 0.4, x, 0.56 + (h - 0.56) / 2, z, 'steel'); for (const [a, b] of [[1, 0], [-1, 0]]) this.bar(0.3, 0.5, 0.04, x + a * 0.33, 0.8, z, 'iron'); }
+    else {
+      const s = 0.36, n = Math.max(1, Math.round((h - 0.7) / 0.95)), st = (h - 0.66) / n, c = [[s, s], [-s, s], [-s, -s], [s, -s]];
+      c.forEach(([a, b], i) => {
+        const [e, f] = c[(i + 1) % 4]; this.tube(x + a, 0.56, z + b, x + a, h, z + b, 0.052);
+        for (let k = 0; k <= n; k++) { const y = 0.6 + k * st; if (k === 0 || k === n || k % 3 === 0) this.tube(x + a, y, z + b, x + e, y, z + f, 0.026); if (k < n) k & 1 ? this.tube(x + a, y, z + b, x + e, y + st, z + f, 0.026) : this.tube(x + e, y, z + f, x + a, y + st, z + b, 0.026); }
+      });
+    }
+    this.bar(1.0, 0.07, 1.0, x, h, z, 'iron');
+    if (p.lamp.on) this.lamp(p);
+  }
+  motor(x, h, z) {                                  // carcasa NEMA: tapa, estátor laminado, tapa
+    const y = h + 0.035; this.bar(0.82, 0.18, 0.82, x, y + 0.09, z, 'cast'); this.bar(0.76, 0.34, 0.76, x, y + 0.35, z, 'dark'); this.bar(0.82, 0.18, 0.82, x, y + 0.61, z, 'cast');
+    for (let i = 0; i < 6; i++) this.bar(0.775, 0.012, 0.775, x, y + 0.21 + i * 0.056, z, 'iron');
+    this.tube(x, y + 0.7, z, x, y + 0.745, z, 0.24, 'cast'); this.tube(x, y + 0.7, z, x, h + TOP + 0.22, z, 0.065, 'steel'); this.bar(0.2, 0.16, 0.3, x + 0.46, y + 0.35, z, 'cast');
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) this.tube(x + a * 0.33, y + 0.7, z + b * 0.33, x + a * 0.33, y + 0.725, z + b * 0.33, 0.045, 'dark');
+  }
+  lamp(p) {
+    const L = p.lamp, a = rad(L.pan), t = rad(L.tilt), dir = this.V(Math.sin(a) * Math.cos(t), Math.sin(t), -Math.cos(a) * Math.cos(t)), y = p.h - 0.7, off = 0.95;
+    const pos = this.V(p.x + Math.sin(a) * off, y, p.z - Math.cos(a) * off), half = rad(L.beam) / 2, col = new THREE.Color(L.color), k = Math.pow(L.power / 400, 0.6);
+    this.tube(p.x, y, p.z, pos.x, y, pos.z, 0.04, 'iron');
+    const G = new THREE.Group(); G.position.copy(pos); G.quaternion.setFromUnitVectors(this.V(0, 0, 1), dir);
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.2, 0.55, 24, 1, true), Object.assign(this.M.dark.clone(), { side: THREE.DoubleSide })); can.rotation.x = Math.PI / 2; G.add(can);
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.2, 24), this.M.dark); back.rotation.x = Math.PI / 2; back.position.z = -0.37; G.add(back);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.235, 24), new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1 + k * 5), side: THREE.DoubleSide })); lens.position.z = 0.2; G.add(lens);
+    this.scene.add(G);
+    if (this.spots < 14 && L.power > 0) {
+      // 100 lm/W repartidos en el ángulo sólido del haz; exposición de cámara ≈ 350 lux
+      const cd = L.power * 100 / (2 * Math.PI * (1 - Math.cos(half))) / 350, s = new THREE.SpotLight(col, cd, 0, Math.min(1.5, half), 0.45, 2);
+      s.position.copy(pos).addScaledVector(dir, 0.3); s.target.position.copy(pos).addScaledVector(dir, 10); if (this.spots < 3) { s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.002; s.shadow.camera.near = 0.5; s.shadow.camera.far = 90; }
+      this.scene.add(s, s.target); this.spots++;
+    }
+    const F = this.model.space.fog / 100, len = 34, cone = new THREE.Mesh(new THREE.CylinderGeometry(0.22, Math.tan(Math.min(half, 1.2)) * len + 0.22, len, 48, 24, true), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { c: { value: col.clone().multiplyScalar(k * (0.02 + F * 0.95) * Math.min(1.6, 0.55 / Math.max(0.2, half))) }, L: { value: len } },
+      vertexShader: 'varying vec3 n, p; varying float t; uniform float L; void main(){ t = .5 - position.y / L; vec4 m = modelViewMatrix * vec4(position, 1.); p = m.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * m; }',
+      fragmentShader: 'varying vec3 n, p; varying float t; uniform vec3 c; void main(){ float e = abs(dot(normalize(n), normalize(p))); float a = pow(e, 2.2) * (1. - smoothstep(.35, 1., t)) / (1. + 60. * t * t) ; gl_FragColor = vec4(c * a, 1.); }'
+    }));
+    cone.quaternion.setFromUnitVectors(this.V(0, -1, 0), dir); cone.position.copy(pos).addScaledVector(dir, len / 2 + 0.2); cone.frustumCulled = false; this.scene.add(cone);
+  }
+
+  pulley(R) {                                       // polea dentada con pestañas y radios
+    const G = new THREE.Group(), M = this.M, n = Math.max(16, Math.round(2 * Math.PI * R / 0.16)), s = new THREE.Shape(), r0 = R - 0.05;
+    for (let i = 0; i < n; i++) for (const [q, r] of [[0, r0], [0.45, r0], [0.55, r0 - 0.05], [0.95, r0 - 0.05]]) { const a = (i + q) / n * 2 * Math.PI; s[i || q ? 'lineTo' : 'moveTo'](r * Math.cos(a), r * Math.sin(a)); }
+    const inner = Math.max(0.1, r0 - 0.17), hole = new THREE.Path(); hole.absarc(0, 0, inner, 0, 2 * Math.PI, true); if (R > 0.35) s.holes.push(hole);
+    const up = g => { g.rotateX(-Math.PI / 2); return g; }, add = (g, m, y) => { const o = new THREE.Mesh(g, m); o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); };
+    add(up(new THREE.ExtrudeGeometry(s, { depth: 0.34, bevelEnabled: false })), M.cast, -0.17);
+    for (const y of [-0.21, 0.17]) { const f = new THREE.Shape(); f.absarc(0, 0, R + 0.1, 0, 2 * Math.PI); if (R > 0.35) { const h = new THREE.Path(); h.absarc(0, 0, inner, 0, 2 * Math.PI, true); f.holes.push(h); } add(up(new THREE.ExtrudeGeometry(f, { depth: 0.04, bevelEnabled: false, curveSegments: 40 })), M.steel, y); }
+    if (R > 0.35) for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(inner, 0.12, 0.13), M.cast); b.position.set(Math.cos(i * 1.2566) * inner / 2, 0, -Math.sin(i * 1.2566) * inner / 2); b.rotation.y = i * 1.2566; b.castShadow = true; G.add(b); }
+    add(new THREE.CylinderGeometry(0.15, 0.15, 0.44, 20), M.steel, 0); return G;
+  }
+  belt(s, path) {
+    const n = Math.min(900, Math.max(80, Math.round(path.len / 0.12))), pos = [], uv = [], idx = [], nor = [], a = [0, 0, 0], b = [0, 0, 0], U = Math.max(1, Math.round(path.len / 2.4));
+    // muestreo por tramos: rectas con pocos puntos, arcos con muchos
+    const st = []; for (const g of path.segs) { const k = g.arc ? Math.max(2, Math.ceil(Math.abs(g.da) / 0.12)) : 1; for (let i = 0; i < k; i++) st.push(g.s0 + g.len * i / k); } st.push(path.len);
+    st.forEach((q, i) => {
+      core.beltAt(path, q - 1e-3, a); core.beltAt(path, q + 1e-3, b); const tx = b[0] - a[0], tz = b[2] - a[2], l = Math.hypot(tx, tz) || 1, nx = tz / l, nz = -tx / l; core.beltAt(path, Math.min(q, path.len - 1e-6), a);
+      for (const [o, h, m] of [[0.035, 0.14, 1], [0.035, -0.14, 1], [-0.035, -0.14, -1], [-0.035, 0.14, -1]]) { pos.push(a[0] + nx * o, a[1] + h, a[2] + nz * o); nor.push(nx * m, 0, nz * m); uv.push(q / path.len * U, h > 0 ? 1 : 0); }
+      if (i) for (let k = 0; k < 4; k++) { const p = (i - 1) * 4, c = i * 4, e = (k + 1) % 4; idx.push(p + k, c + k, p + e, c + k, c + e, p + e); }
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    const t = this.beltTex.clone(); t.needsUpdate = true; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 0.82, metalness: 0.05, side: THREE.DoubleSide })); m.castShadow = true; this.scene.add(m);
+    this.anim.push(P => { const q = P.sys.get(s.id); if (q) t.offset.x = -((q.s / path.len * U) % 1); });
+  }
+  speaker(k) {                                      // altavoz bluetooth redondo con asa
+    const G = new THREE.Group(), M = this.M, R = core.SPK_R, body = new THREE.MeshStandardMaterial({ color: k.color, roughness: 0.38, metalness: 0.05 });
+    const add = (g, m, f) => { const o = new THREE.Mesh(g, m); o.castShadow = true; f && f(o); G.add(o); return o; };
+    const pts = [[0, -0.6], [0.55, -0.56], [0.84, -0.4], [0.97, -0.16], [1, 0], [0.98, 0.18], [0.93, 0.34], [0.88, 0.42], [0.84, 0.42]].map(([a, b]) => new THREE.Vector2(a * R, b * R));
+    add(new THREE.LatheGeometry(pts, 40).rotateX(Math.PI / 2), body); body.side = THREE.DoubleSide;
+    const cap = new THREE.SphereGeometry(R * 1.35, 32, 10, 0, 2 * Math.PI, 0, 0.67).rotateX(Math.PI / 2), cu = cap.attributes.uv, cpz = cap.attributes.position; for (let i = 0; i < cu.count; i++) cu.setXY(i, 0.5 + cpz.getX(i) / R / 1.72, 0.5 + cpz.getY(i) / R / 1.72);
+    add(cap, M.grill, o => o.position.z = R * (0.42 - 1.35 * Math.cos(0.67)));
+    add(new THREE.TorusGeometry(R * 0.86, R * 0.035, 8, 40), M.steel, o => o.position.z = R * 0.42);
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.42, 0.86], [-0.3, 1.24], [-0.16, 1.36], [0.16, 1.36], [0.3, 1.24], [0.42, 0.86]].map(p => this.V(p[0] * R, p[1] * R, 0))), 24, R * 0.07, 8), body);
+    const led = new THREE.MeshBasicMaterial({ color: new THREE.Color(k.color).lerp(new THREE.Color('#ffffff'), 0.5).multiplyScalar(3.5) }); add(new THREE.SphereGeometry(R * 0.045, 10, 8), led, o => { o.position.set(0, -R * 0.72, R * 0.52); o.castShadow = false; });
+    this.scene.add(G); return G;
+  }
+  rope(r = 0.022) { const m = new THREE.Mesh(this.ropeG || (this.ropeG = new THREE.CylinderGeometry(1, 1, 1, 6)), this.M.rope); m.castShadow = true; m.frustumCulled = false; this.scene.add(m); m.userData.r = r; return m; }
+  span(m, a, b) { const d = this._d || (this._d = this.V(0, 0, 0)); d.subVectors(b, a); const l = d.length() || 1e-3; m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(m.userData.r, l, m.userData.r); m.quaternion.setFromUnitVectors(this._y || (this._y = this.V(0, 1, 0)), d.divideScalar(l)); }
+
+  system(s) {
+    for (const p of s.poles) this.pole(p);
+    const P0 = s.poles[0], y0 = P0.h + TOP; this.motor(P0.x, P0.h, P0.z);
+    let hub, path;
+    if (s.type === 1) {
+      hub = new THREE.Group(); const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.16, 24), this.M.cast), plate = new THREE.Mesh(new THREE.CylinderGeometry(core.HUB + 0.08, core.HUB + 0.08, 0.05, 32), this.M.steel); ring.castShadow = plate.castShadow = true; hub.add(ring, plate); hub.position.set(P0.x, y0, P0.z); this.scene.add(hub);
+      this.anim.push(P => { const q = P.sys.get(s.id); if (q) hub.rotation.y = -q.ang; });
+    } else {
+      path = beltOf(s); this.belt(s, path);
+      s.poles.forEach((p, i) => {
+        if (i) { this.tube(p.x, p.h, p.z, p.x, p.h + TOP + 0.3, p.z, 0.09); this.tube(p.x, p.h, p.z, p.x, p.h + 0.5, p.z, 0.2, 'cast'); }
+        const g = this.pulley(s.pulley); g.position.set(p.x, p.h + TOP, p.z); this.scene.add(g); const sg = path.sg[i];
+        this.anim.push(P => { const q = P.sys.get(s.id); if (q) g.rotation.y = -sg * q.s / s.pulley; });
+      });
+    }
+    s.speakers.forEach((k, i) => {
+      const G = this.speaker(k), rope = this.rope(), clip = s.type > 1 ? new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.16), this.M.iron) : new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), this.M.steel); this.scene.add(clip);
+      const N = 10, tp = new Float32Array(N * 3), tc = new Float32Array(N * 3), tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tp, 3)); tg.setAttribute('color', new THREE.BufferAttribute(tc, 3));
+      const c = new THREE.Color(k.color); for (let j = 0; j < N; j++) { const f = Math.pow(1 - j / (N - 1), 1.5) * 0.7; tc.set([c.r * f, c.g * f, c.b * f], j * 3); }
+      const trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); trail.frustumCulled = false; this.scene.add(trail);
+      const piv = this.V(0, 0, 0), pos = this.V(0, 0, 0), top = this.V(0, 0, 0), up = this.V(0, 1, 0), fw = this.V(0, 0, 1), rt = this.V(1, 0, 0), mx = new THREE.Matrix4(), o = [0, 0, 0], ph = i / s.speakers.length + k.phase / 360;
+      this.anim.push(P => {
+        const q = P.spk.get(k.id), y = P.sys.get(s.id); if (!q || !y) return; pos.set(q.x, q.y, q.z);
+        if (s.type === 1) { const a = y.ang + ph * 2 * Math.PI; piv.set(P0.x + core.HUB * Math.cos(a), y0, P0.z + core.HUB * Math.sin(a)); }
+        else { core.beltAt(path, y.s + ph * path.len, o); piv.set(o[0], o[1], o[2]); }
+        up.subVectors(piv, pos).normalize(); fw.set(-q.vx, 0, -q.vz); if (fw.lengthSq() < 0.05) fw.set(pos.x - P0.x, 0, pos.z - P0.z + 0.01);
+        // la rejilla mira hacia fuera de la trayectoria
+        if (s.type === 1) fw.set(pos.x - P0.x, 0, pos.z - P0.z); rt.crossVectors(up, fw).normalize(); if (rt.lengthSq() < 0.5) rt.set(1, 0, 0); fw.crossVectors(rt, up);
+        mx.makeBasis(rt, up, fw); G.quaternion.setFromRotationMatrix(mx); G.position.copy(pos);
+        top.copy(pos).addScaledVector(up, core.SPK_R * 1.33); this.span(rope, top, piv); clip.position.copy(piv);
+        const v = Math.hypot(q.vx, q.vy, q.vz), T = clamp((v - 4) / 20, 0, 1) * 0.045;
+        for (let j = 0; j < N; j++) { const t = -T * j / (N - 1); if (s.type === 1 && q.w) { const c = Math.cos(q.w * t), n = Math.sin(q.w * t), dx = q.x - P0.x, dz = q.z - P0.z; tp.set([P0.x + dx * c - dz * n, q.y, P0.z + dx * n + dz * c], j * 3); } else tp.set([q.x + q.vx * t, q.y + q.vy * t, q.z + q.vz * t], j * 3); }
+        tg.attributes.position.needsUpdate = true;
+      });
+    });
+  }
+  frame(motion, dt) {
+    for (const f of this.anim) f(motion);
+    this.dome.position.copy(this.cam.position); this.fx.render();
+    // si la máquina no llega, baja resolución antes que fluidez
+    this.ft += (dt * 1000 - this.ft) * 0.05; if (++this.fn > 90 && this.ft > 27 && this.pr > 0.6) { this.pr = Math.max(0.6, this.pr * 0.8); this.fn = 0; this.resize(); }
+  }
+  dispose() { this.scene.traverse(o => { o.geometry && o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) { m.map && m.map.dispose(); m.normalMap && m.normalMap.dispose(); m.dispose(); } if (o.shadow) o.shadow.dispose(); }); this.fx.dispose(); this.r.dispose(); }
+}
+</script>
+<script>
+/* ============================================================================
+   COMPOSER — mapa cenital de 100 × 100 m e inspector.
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in props || {}) { const v = props[k]; if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c); return e;
+}
+const fmt = (v, d = 1) => (+(+v).toFixed(d)).toString();
+
+const comp = {
+  m: null, sel: null, view: { x: 0, z: 0, k: 6 }, placing: null, drag: null, testing: false, motion: null, lis: null, keys: new Set(), undo: [], redo: [], lastTouch: 0, mouse: { x: 0, z: 0 }, dirty: true,
+
+  open(model) {
+    this.m = model; this.sel = null; this.placing = null; this.undo = []; this.redo = []; this.snapJ = JSON.stringify(model); $('title').value = model.title;
+    this.resize(); this.fit(); this.panel(); this.dirty = true;
+  },
+  // ---- historial y autoguardado
+  touch(full) {
+    const now = performance.now();
+    if (full || now - this.lastTouch > 600) { this.undo.push(this.snapJ); if (this.undo.length > 100) this.undo.shift(); this.redo = []; }
+    this.lastTouch = full ? 0 : now; clearTimeout(this.st); if (full) this.save(); else this.st = setTimeout(() => this.save(), 250);
+    this.dirty = true; if (this.testing) { audio.scene(this.m); this.motion.setModel(this.m); this.syncListener(); }
+    if (full) this.panel(); this.hist();
+  },
+  save() { this.snapJ = JSON.stringify(this.m); try { localStorage.setItem('doppler-music', this.snapJ); } catch { /* sin almacenamiento */ } },
+  // palancas generales: voltaje de los motores y frecuencia de los altavoces. Cerca del 0 encajan en 0
+  FADERS: { volt: { snap: 4, dp: 0, unit: '%' }, tune: { snap: 0.6, dp: 1, unit: ' st' } },
+  fader(k, v) { if (Math.abs(v) < this.FADERS[k].snap) v = 0; if (v !== this.m.space[k]) { this.m.space[k] = v; this.touch(); this.refreshNotes(); } this.lever(); },
+  faderText(k) { const v = this.m.space[k] || 0, F = this.FADERS[k]; return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), F.dp) + F.unit; },
+  lever() { for (const k in this.FADERS) { const v = this.m.space[k] || 0, t = this.faderText(k); $(k).value = v; $(k).setAttribute('aria-valuetext', t); $(k + 'v').textContent = t; $(k + '0').disabled = !v; $(k).closest('.lever').classList.toggle('live', v !== 0); } },
+  keep() { if (this.undo.length) this.save(); },      // abrir algo sin tocarlo no pisa la última sesión
+  // cambia la pieza entera por una al azar; se puede deshacer, y suena al momento si TEST está en marcha
+  shuffle() {
+    this.cancel(); this.m = randomModel(); $('title').value = this.m.title; this.sel = null;
+    if (this.testing) { const L = this.m.listener; this.lis = { x: L.x, z: L.z, yaw: rad(L.dir) }; }
+    this.touch(true);
+  },
+  hist() { this.lever(); $('undo').disabled = !this.undo.length; $('redo').disabled = !this.redo.length; },
+  travel(from, to) {
+    if (!from.length) return; to.push(JSON.stringify(this.m)); this.m = JSON.parse(from.pop()); this.snapJ = JSON.stringify(this.m); this.sel = null; this.lastTouch = 0; $('title').value = this.m.title; this.save();
+    if (this.testing) { audio.scene(this.m); this.motion.setModel(this.m); this.syncListener(); } this.panel(); this.hist(); this.dirty = true;
+  },
+
+  // ---- vista
+  resize() { const c = $('map'), r = c.parentElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); c.width = r.width * d; c.height = r.height * d; this.w = r.width; this.hh = r.height; this.d = d; this.dirty = true; },
+  fit() { const l = this.w > 560 ? 202 : 0, k = Math.min(this.w - l, this.hh - 48) / 110; this.view = { x: -Math.max(0, l - Math.max(0, this.w - l - 110 * k) / 2) / 2 / k, z: -20 / k, k }; this.dirty = true; },
+  sx(x) { return this.w / 2 + (x - this.view.x) * this.view.k; }, sy(z) { return this.hh / 2 + (z - this.view.z) * this.view.k; },
+  wx(px) { return this.view.x + (px - this.w / 2) / this.view.k; }, wz(py) { return this.view.z + (py - this.hh / 2) / this.view.k; },
+  zoom(f, px = this.w / 2, py = this.hh / 2) { const x = this.wx(px), z = this.wz(py); this.view.k = clamp(this.view.k * f, 2.5, 90); this.view.x += x - this.wx(px); this.view.z += z - this.wz(py); this.view.x = clamp(this.view.x, -60, 60); this.view.z = clamp(this.view.z, -60, 60); this.dirty = true; },
+  snap(v, e) { return clamp(e && e.altKey ? v : Math.round(v * 2) / 2, -50, 50); },
+
+  sys(id = this.sel && this.sel.id) { return this.m.systems.find(s => s.id === id); },
+  blk(id = this.sel && this.sel.id) { return this.m.blocks.find(b => b.id === id); },
+  select(s) { this.sel = s; this.panel(); this.dirty = true; if (s) $('app').classList.add('sheet'); },
+
+  hit(px, py) {
+    const x = this.wx(px), z = this.wz(py), t = Math.max(0.9, 13 / this.view.k), m = this.m, L = m.listener;
+    if (Math.hypot(x - this.lpos().x, z - this.lpos().z) < t) return { kind: 'listener' };
+    for (const s of [...m.systems].reverse()) for (const p of s.poles) if (Math.hypot(x - p.x, z - p.z) < t) return { kind: 'sys', id: s.id, pole: p.id };
+    for (const b of [...m.blocks].reverse()) if (inBlock(b, x, b.y + 0.01, z, 3 / this.view.k)) return { kind: 'block', id: b.id };
+    for (const s of m.systems) {                    // cuerdas y correas
+      if (s.type === 1) { for (const k of s.speakers) if (Math.abs(Math.hypot(x - s.poles[0].x, z - s.poles[0].z) - kinematics(s, k, 343).r) < 6 / this.view.k) return { kind: 'sys', id: s.id, pole: s.poles[0].id }; }
+      else if (this.beltDist(s, x, z).d < 8 / this.view.k) return { kind: 'sys', id: s.id, pole: s.poles[0].id };
+    }
+    if (L.mode === 'area' && Math.abs(x - L.x) < L.w / 2 && Math.abs(z - L.z) < L.d / 2 && Math.min(L.w / 2 - Math.abs(x - L.x), L.d / 2 - Math.abs(z - L.z)) < 8 / this.view.k) return { kind: 'listener' };
+    return null;
+  },
+  beltDist(s, x, z) {
+    let best = { d: 1e9, i: 0 }; const P = s.poles;
+    P.forEach((a, i) => { const b = P[(i + 1) % P.length], dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.abs(Math.hypot(x - a.x - dx * t, z - a.z - dz * t) - (P.length === 2 ? s.pulley : 0)); if (d < best.d) best = { d, i }; });
+    return best;
+  },
+  // tiradores del objeto rectangular seleccionado
+  handles() {
+    const s = this.sel; if (!s) return [];
+    const o = s.kind === 'block' ? this.blk() : s.kind === 'listener' && this.m.listener.mode === 'area' ? this.m.listener : null; if (!o) return [];
+    const r = rad(o.rot || 0), c = Math.cos(r), n = Math.sin(r), at = (u, v) => ({ x: o.x + u * c - v * n, z: o.z + u * n + v * c }), out = [];
+    for (const a of [-1, 1]) for (const b of [-1, 1]) out.push({ t: 'size', a, b, o, ...at(a * o.w / 2, b * o.d / 2) });
+    if (s.kind === 'block') out.push({ t: 'rot', o, ...at(0, -o.d / 2 - 26 / this.view.k) }); return out;
+  },
+
+  // ---- crear
+  add(type, x, z) {
+    const m = this.m; x = this.snap(x); z = this.snap(z);
+    if (type === 'point' || type === 'area') { Object.assign(m.listener, { mode: type, x, z }); this.lis = null; this.select({ kind: 'listener' }); return this.touch(true); }
+    if (type === 'wall' || type === 'block') { if (m.blocks.length >= MAX_BLK) return toast(`${MAX_BLK} structures is the maximum.`); const b = newBlock(type, x, z); m.blocks.push(b); this.select({ kind: 'block', id: b.id }); return this.touch(true); }
+    if (m.systems.length >= MAX_SYS || this.nSpk() >= MAX_SPK) return toast(`${MAX_SPK} speakers per piece is the maximum.`);
+    if (type === 1) return this.create(1, [{ x, z }]);
+    this.placing = { type, pts: [{ x, z }] }; this.hint(); this.dirty = true;
+  },
+  nSpk() { return this.m.systems.reduce((n, s) => n + s.speakers.length, 0); },
+  create(type, pts) { const s = newSystem(type, pts), n = this.m.systems.filter(q => q.type === type).length + 1; s.name += ' ' + String.fromCharCode(64 + Math.min(26, n)); this.m.systems.push(s); this.placing = null; this.hint(); this.select({ kind: 'sys', id: s.id, pole: s.poles[0].id }); this.touch(true); },
+  place(x, z, e) {
+    const P = this.placing, q = { x: this.snap(x, e), z: this.snap(z, e) };
+    if (P.insert) { const s = this.sys(P.insert); if (s) { const p = Object.assign(newPole(q.x, q.z, s.poles[0].h), { mast: 'post' }); s.poles.splice(this.beltDist(s, q.x, q.z).i + 1, 0, p); this.placing = null; this.hint(); this.select({ kind: 'sys', id: s.id, pole: p.id }); this.touch(true); } return; }
+    if (P.type === 3 && P.pts.length > 2 && Math.hypot(x - P.pts[0].x, z - P.pts[0].z) < Math.max(1.2, 14 / this.view.k)) return this.create(3, P.pts);
+    if (P.pts.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 1.5)) return;
+    P.pts.push(q); if (P.type === 2) return this.create(2, P.pts); if (P.pts.length >= MAX_POLES) return this.create(3, P.pts); this.hint(); this.dirty = true;
+  },
+  hint() {
+    const P = this.placing, e = $('hint'); e.hidden = !P; if (!P) return; e.replaceChildren();
+    e.append(h('span', null, P.insert ? 'Click where the new pole goes.' : P.type === 2 ? 'Click where the second pole goes.' : P.pts.length < 3 ? `Click to place poles. ${P.pts.length} so far, 3 minimum.` : 'Keep adding poles, or close the circuit on the motor pole.'));
+    if (P.type === 3 && P.pts.length > 2) e.append(h('button', { onclick: () => this.create(3, P.pts) }, 'Close circuit'));
+    e.append(h('button', { onclick: () => this.cancel() }, 'Cancel'));
+  },
+  cancel() { this.placing = null; this.hint(); this.dirty = true; },
+  remove() {
+    const s = this.sel; if (!s || s.kind === 'listener') return;
+    if (s.kind === 'block') this.m.blocks = this.m.blocks.filter(b => b.id !== s.id); else this.m.systems = this.m.systems.filter(q => q.id !== s.id);
+    this.select(null); this.touch(true);
+  },
+  duplicate() {
+    const s = this.sel; if (!s || s.kind === 'listener') return; const src = s.kind === 'block' ? this.blk() : this.sys(); if (!src) return;
+    if (s.kind === 'block' ? this.m.blocks.length >= MAX_BLK : this.nSpk() + src.speakers.length > MAX_SPK) return toast('This piece is full.');
+    const c = JSON.parse(JSON.stringify(src)); c.id = uid('d');
+    if (s.kind === 'block') { c.x = clamp(c.x + 3, -50, 50); c.z = clamp(c.z + 3, -50, 50); this.m.blocks.push(c); this.select({ kind: 'block', id: c.id }); }
+    else { for (const p of c.poles) { p.id = uid('p'); p.x = clamp(p.x + 4, -50, 50); p.z = clamp(p.z + 4, -50, 50); } for (const k of c.speakers) k.id = uid('s'); this.m.systems.push(c); this.select({ kind: 'sys', id: c.id, pole: c.poles[0].id }); }
+    this.touch(true);
+  },
+  menu(px, py, onObj) {
+    const x = this.wx(px), z = this.wz(py), M = $('ctx'), it = (t, f, note) => h('button', { role: 'menuitem', onclick: () => { M.hidden = true; f(); } }, h('b', null, t), note && h('small', null, note)); M.replaceChildren();
+    if (onObj && onObj.kind !== 'listener') {
+      this.select(onObj); const s = onObj.kind === 'sys' && this.sys();
+      if (s && s.type === 3) M.append(it('Add pole to circuit', () => this.insertPole()));
+      if (s) M.append(it(s.speakers.every(k => k.mute) ? 'Unmute' : 'Mute', () => { const v = !s.speakers.every(k => k.mute); s.speakers.forEach(k => k.mute = v); this.touch(true); }));
+      M.append(it('Duplicate', () => this.duplicate()), it('Delete', () => this.remove()));
+    } else {
+      M.append(it('1 pole doppler', () => this.add(1, x, z), 'the speaker spins in a circle'), it('2 pole doppler', () => this.add(2, x, z), 'the speaker shuttles back and forth'), it('Multi-pole doppler', () => this.add(3, x, z), 'a closed circuit'), h('hr'),
+        it('Concrete wall', () => this.add('wall', x, z)), it('Concrete block', () => this.add('block', x, z)), h('hr'), it('Listener position here', () => this.add('point', x, z), 'a fixed point'), it('Listener area here', () => this.add('area', x, z), 'a zone to walk in'));
+    }
+    M.hidden = false; const r = M.getBoundingClientRect(); M.style.left = clamp(px, 4, Math.max(4, this.w - r.width - 4)) + 'px'; M.style.top = clamp(py, 4, Math.max(4, this.hh - r.height - 4)) + 'px'; M.firstChild.focus({ preventScroll: true });
+  },
+  insertPole() { if (this.sys().poles.length >= MAX_POLES) return toast(`${MAX_POLES} poles per circuit is the maximum.`); this.placing = { insert: this.sys().id, pts: [] }; this.hint(); this.dirty = true; },
+
+  // ---- puntero
+  bind() {
+    for (const k in this.FADERS) {
+      const e = $(k), back = () => $('map').focus({ preventScroll: true });              // al soltar, las flechas vuelven a mover al oyente
+      e.addEventListener('input', () => this.fader(k, +e.value)); e.addEventListener('dblclick', () => this.fader(k, 0)); e.addEventListener('pointerup', back);
+      $(k + '0').addEventListener('click', () => { this.fader(k, 0); back(); });
+    }
+    const c = $('map'), P = new Map(); let pinch = 0, long = 0; const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    c.addEventListener('contextmenu', e => { e.preventDefault(); if (this.placing) return this.cancel(); const [x, y] = at(e); this.menu(x, y, this.hit(x, y)); });
+    c.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = at(e); this.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), x, y); }, { passive: false });
+    c.addEventListener('pointerdown', e => {
+      $('ctx').hidden = true; c.focus({ preventScroll: true }); const [px, py] = at(e); P.set(e.pointerId, [px, py]); try { c.setPointerCapture(e.pointerId); } catch { /* puntero ya suelto */ }
+      if (P.size === 2) { const [a, b] = [...P.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); this.drag = null; clearTimeout(long); return; }
+      if (e.button === 2) return; const x = this.wx(px), z = this.wz(py), D = this.drag = { px, py, x, z, moved: false, kind: 'pan', vx: this.view.x, vz: this.view.z };
+      if (e.pointerType === 'touch') long = setTimeout(() => { if (this.drag && !this.drag.moved && !this.placing) { this.drag = null; this.menu(px, py, this.hit(px, py)); } }, 550);
+      if (e.button === 1) return e.preventDefault(); if (this.placing) return;
+      const hd = this.handles().find(q => Math.hypot(this.sx(q.x) - px, this.sy(q.z) - py) < 14); if (hd) { D.kind = hd.t; D.hd = hd; D.o = { ...hd.o }; return; }
+      const H = this.hit(px, py); D.hit = H; if (!H) return; D.kind = 'move';
+      if (H.kind === 'listener') { D.o = this.testing ? { ...this.lis } : { x: this.m.listener.x, z: this.m.listener.z }; }
+      else if (H.kind === 'block') D.o = { x: this.blk(H.id).x, z: this.blk(H.id).z };
+      else { const p = this.sys(H.id).poles.find(p => p.id === H.pole); D.pole = p; D.o = { x: p.x, z: p.z }; D.all = this.sys(H.id).poles.map(p => [p, p.x, p.z]); }
+      if (JSON.stringify(this.sel) !== JSON.stringify(H)) this.select(H);
+    });
+    c.addEventListener('pointermove', e => {
+      const [px, py] = at(e); this.mouse = { x: this.wx(px), z: this.wz(py) }; if (this.placing) this.dirty = true; $('coord').textContent = `${fmt(this.mouse.x)}, ${fmt(-this.mouse.z)} m`;
+      if (P.has(e.pointerId)) P.set(e.pointerId, [px, py]);
+      if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoom(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; return; }
+      const D = this.drag; if (!D) { c.style.cursor = this.placing ? 'crosshair' : this.handles().some(q => Math.hypot(this.sx(q.x) - px, this.sy(q.z) - py) < 14) ? 'nwse-resize' : this.hit(px, py) ? 'move' : 'default'; return; }
+      if (!D.moved && Math.hypot(px - D.px, py - D.py) < 4) return; D.moved = true; clearTimeout(long); const x = this.wx(px), z = this.wz(py);
+      if (D.kind === 'pan') { this.view.x = clamp(D.vx - (px - D.px) / this.view.k, -60, 60); this.view.z = clamp(D.vz - (py - D.py) / this.view.k, -60, 60); this.dirty = true; return; }
+      if (D.kind === 'move') {
+        const nx = this.snap(D.o.x + x - D.x, e), nz = this.snap(D.o.z + z - D.z, e);
+        if (D.hit.kind === 'listener') { if (this.testing) { this.lis.x = D.o.x + x - D.x; this.lis.z = D.o.z + z - D.z; this.bound(); this.syncListener(); this.dirty = true; return; } this.m.listener.x = nx; this.m.listener.z = nz; }
+        else if (D.hit.kind === 'block') Object.assign(this.blk(D.hit.id), { x: nx, z: nz });
+        else if (e.shiftKey) for (const [p, a, b] of D.all) { p.x = clamp(a + nx - D.o.x, -50, 50); p.z = clamp(b + nz - D.o.z, -50, 50); }
+        else { D.pole.x = nx; D.pole.z = nz; }
+      } else if (D.kind === 'rot') { let a = Math.atan2(z - D.hd.o.z, x - D.hd.o.x) * 180 / Math.PI + 90; if (!e.altKey) a = Math.round(a / 5) * 5; D.hd.o.rot = ((a + 180) % 360 + 360) % 360 - 180; }
+      else {
+        const o = D.o, r = rad(o.rot || 0), cs = Math.cos(r), sn = Math.sin(r), { a, b } = D.hd, ax = o.x - a * o.w / 2 * cs + b * o.d / 2 * sn, az = o.z - a * o.w / 2 * sn - b * o.d / 2 * cs, dx = x - ax, dz = z - az, st = v => e.altKey ? v : Math.round(v * 2) / 2;
+        const mn = D.hd.o === this.m.listener ? 1 : 0.2, w = clamp(st((dx * cs + dz * sn) * a), mn, 100), d = clamp(st((-dx * sn + dz * cs) * b), mn, 100); Object.assign(D.hd.o, { w, d, x: ax + a * w / 2 * cs - b * d / 2 * sn, z: az + a * w / 2 * sn + b * d / 2 * cs });
+      }
+      this.touch(); this.refresh();
+    });
+    const up = e => { const had = P.size; P.delete(e.pointerId); clearTimeout(long); pinch = 0; const D = this.drag; this.drag = null; if (had > 1 || !D || e.type === 'pointercancel') return; const [px, py] = at(e); if (!D.moved && e.button === 0) { if (this.placing) this.place(this.wx(px), this.wz(py), e); else if (!D.hit && D.kind === 'pan' && this.sel) this.select(null); } };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    document.addEventListener('pointerdown', e => { if (!$('ctx').contains(e.target)) $('ctx').hidden = true; });
+    $('ctx').addEventListener('keydown', e => { const b = [...$('ctx').querySelectorAll('button')], i = b.indexOf(document.activeElement); if (e.key === 'ArrowDown') b[(i + 1) % b.length].focus(); else if (e.key === 'ArrowUp') b[(i + b.length - 1) % b.length].focus(); else if (e.key === 'Escape') { $('ctx').hidden = true; c.focus(); } else return; e.preventDefault(); e.stopPropagation(); });
+  },
+  key(e, down) {
+    const t = e.target; if (down && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && t.type !== 'range') return; const k = e.key.toLowerCase();
+    const move = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', 'shift'];
+    if (!down) { this.keys.delete(k); return; }
+    if (e.ctrlKey || e.metaKey) { if (k === 'z') { e.preventDefault(); e.shiftKey ? this.travel(this.redo, this.undo) : this.travel(this.undo, this.redo); } else if (k === 'y') { e.preventDefault(); this.travel(this.redo, this.undo); } else if (k === 'd') { e.preventDefault(); this.duplicate(); } else if (k === 's') { e.preventDefault(); saveSession(); } return; }
+    if (t.type === 'range' && k.startsWith('arrow')) return;
+    if (this.testing && move.includes(k)) { this.keys.add(k); if (k !== 'shift') e.preventDefault(); return; }
+    if (k === 'escape') { if (this.placing) this.cancel(); else if (!$('ctx').hidden) $('ctx').hidden = true; else this.select(null); }
+    else if (k === 'enter' && this.placing && this.placing.type === 3 && this.placing.pts.length > 2) this.create(3, this.placing.pts);
+    else if ((k === 'delete' || k === 'backspace') && t.tagName !== 'BUTTON') this.remove();
+    else if (k === ' ' && t.tagName !== 'BUTTON') { e.preventDefault(); this.test(); }
+    else if (k.startsWith('arrow') && this.sel && t.id === 'map') {
+      const dx = (k === 'arrowright') - (k === 'arrowleft'), dz = (k === 'arrowdown') - (k === 'arrowup'), st = 0.5, s = this.sel; e.preventDefault();
+      const o = s.kind === 'listener' ? this.m.listener : s.kind === 'block' ? this.blk() : this.sys().poles.find(p => p.id === s.pole) || this.sys().poles[0]; o.x = clamp(o.x + dx * st, -50, 50); o.z = clamp(o.z + dz * st, -50, 50); this.touch(); this.refresh();
+    }
+  },
+
+  // ---- TEST
+  async test() {
+    if (this.testing) { this.testing = false; audio.stop(); this.keys.clear(); this.lis = null; this.motion = null; }
+    else {
+      if (!this.m.systems.length) return toast('Place a doppler system first: right-click the map.');
+      this.testing = true; const L = this.m.listener; this.lis = { x: L.x, z: L.z, yaw: rad(L.dir) }; this.motion = new Motion(this.m);
+      try { await audio.start(this.m, this.lpose()); } catch (e) { this.testing = false; toast('The browser could not start audio: ' + e.message); }
+    }
+    this.testUI(); this.panel(); this.dirty = true;
+  },
+  testUI() { const b = $('test'); b.textContent = this.testing ? 'STOP' : 'TEST'; b.classList.toggle('on', this.testing); b.setAttribute('aria-pressed', this.testing); $('meters').hidden = !this.testing; $('walk').hidden = !this.testing; $('walk').textContent = this.m && this.m.listener.mode === 'area' ? 'Arrows: walk. Q and E: turn your head. Shift: run. In m/s, + is moving away and − is approaching.' : 'Fixed point: Q and E turn your head. In m/s, + is moving away and − is approaching.'; },
+  lpos() { return this.lis || this.m.listener; },
+  lpose() { const l = this.lis; return { x: l.x, y: this.m.listener.h, z: l.z, yaw: l.yaw, pitch: 0 }; },
+  bound() { boundListener(this.m, this.lis); },
+  syncListener() { if (!this.lis) return; this.bound(); audio.listener(this.lpose()); $('walk').hidden || this.testUI(); },
+  tick(dt) {
+    if (this.testing) {
+      const K = this.keys, a = K.has('q') ? -1 : 0, b = K.has('e') ? 1 : 0, dx = K.has('arrowright') - K.has('arrowleft'), dz = K.has('arrowdown') - K.has('arrowup');
+      if (a + b) { this.lis.yaw += (a + b) * 1.9 * dt; }
+      if (dx || dz) { const v = (K.has('shift') ? 5 : 1.8) * dt / Math.hypot(dx, dz); this.lis.x += dx * v; this.lis.z += dz * v; }
+      if (a + b || dx || dz) this.syncListener();
+      this.motion.update(dt); this.dirty = true; this.meters();
+    }
+    if (this.dirty) { this.dirty = false; this.draw(); }
+  },
+  meters() {
+    const now = performance.now(); if (now - (this.mt || 0) < 90) return; this.mt = now; const box = $('mrows'), c = core.speedOfSound(this.m.space.temp), rows = this.m.systems.flatMap(s => s.speakers.map((k, i) => [s, k, i]));
+    if (box.childElementCount !== rows.length) box.replaceChildren(...rows.map(() => h('tr', null, h('td', { class: 'name' }), h('td'), h('td'), h('td'), h('td'))));
+    rows.forEach(([s, k, i], r) => { const q = this.motion.spk.get(k.id), t = box.children[r].children; if (!q) return; const v = c * (1 / q.ratio - 1), ct = 1200 * Math.log2(q.ratio), set = (j, x) => { if (t[j].textContent !== x) t[j].textContent = x; };
+      set(0, s.name + (s.speakers.length > 1 ? ' ' + (i + 1) : '')); const f = tuned(this.m, k); set(1, f.toFixed(1)); set(2, (f * q.ratio).toFixed(1)); set(3, (ct >= 0 ? '+' : '−') + Math.abs(ct).toFixed(0)); set(4, (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1)); box.children[r].className = q.occ > 0.5 ? 'occ' : ''; });
+  },
+
+  // ---- dibujo
+  draw() {
+    const g = $('map').getContext('2d'), m = this.m, V = this.view, k = V.k, X = x => this.sx(x), Y = z => this.sy(z), sel = this.sel; g.setTransform(this.d, 0, 0, this.d, 0, 0); g.clearRect(0, 0, this.w, this.hh);
+    if (!this.pat) { this.pat = g.createPattern(concrete('floor', 512).color, 'repeat'); this.patW = g.createPattern(concrete('wall', 512).color, 'repeat'); }
+    const pat = (p, x, z, r, met) => p.setTransform(new DOMMatrix().translate(X(x), Y(z)).rotate(r).scale(met * k / 512));
+    g.fillStyle = '#4b4946'; g.fillRect(0, 0, this.w, this.hh); pat(this.pat, 0, 0, 0, 50); g.fillStyle = this.pat; g.fillRect(X(-50), Y(-50), 100 * k, 100 * k); g.fillStyle = 'rgba(190,186,178,.42)'; g.fillRect(X(-50), Y(-50), 100 * k, 100 * k);
+    // retícula
+    const grid = (st, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = -50; i <= 50; i += st) { g.moveTo(X(i), Y(-50)); g.lineTo(X(i), Y(50)); g.moveTo(X(-50), Y(i)); g.lineTo(X(50), Y(i)); } g.stroke(); };
+    if (k > 11) grid(1, 'rgba(20,18,15,.13)', 1); grid(10, 'rgba(20,18,15,.36)', 1);
+    g.font = '500 12px "Barlow Semi Condensed", sans-serif'; g.fillStyle = 'rgba(240,238,232,.75)'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w0 = m.space.perim >= 1 ? 1.6 * k : 0;
+    for (let i = -50; i <= 50; i += 10) { g.fillText(i, X(i), Y(50) + w0 + 11); g.fillText(-i, X(-50) - w0 - 13, Y(i)); }
+    if (m.space.perim >= 1) { pat(this.patW, 0, 0, 0, 6); g.lineWidth = 1.6 * k; g.strokeStyle = this.patW; g.strokeRect(X(-50.8), Y(-50.8), 101.6 * k, 101.6 * k); g.lineWidth = 1.5; g.strokeStyle = '#1a1917'; g.strokeRect(X(-50), Y(-50), 100 * k, 100 * k); }
+    // área de escucha
+    const L = m.listener;
+    if (L.mode === 'area') { g.fillStyle = 'rgba(250,248,242,.3)'; g.strokeStyle = '#faf8f2'; g.lineWidth = sel && sel.kind === 'listener' ? 3 : 1.5; g.fillRect(X(L.x - L.w / 2), Y(L.z - L.d / 2), L.w * k, L.d * k); g.strokeRect(X(L.x - L.w / 2), Y(L.z - L.d / 2), L.w * k, L.d * k); }
+    // focos
+    for (const s of m.systems) for (const p of s.poles) if (p.lamp.on) { const a = rad(p.lamp.pan - 90), hf = rad(p.lamp.beam / 2), t = rad(p.lamp.tilt), R = Math.max(1.5, Math.min(22, t < -0.05 ? (p.h - 0.7) / Math.tan(-t) * 1.25 : 22)) * k, q = g.createRadialGradient(X(p.x), Y(p.z), 0, X(p.x), Y(p.z), R); q.addColorStop(0, p.lamp.color + 'cc'); q.addColorStop(1, p.lamp.color + '00'); g.fillStyle = q; g.beginPath(); g.moveTo(X(p.x), Y(p.z)); g.arc(X(p.x), Y(p.z), R, a - hf, a + hf); g.fill(); }
+    // bloques con su sombra
+    for (const b of [...m.blocks].sort((p, q) => p.y - q.y)) {
+      const on = sel && sel.id === b.id, r = rad(b.rot), sh = Math.min(6, (b.y + b.h) * 0.22) * k; g.save(); g.translate(X(b.x) + sh * 0.7, Y(b.z) + sh); g.rotate(r); g.fillStyle = 'rgba(12,11,9,.36)'; g.fillRect(-b.w * k / 2, -b.d * k / 2, b.w * k, b.d * k); g.restore();
+      pat(this.patW, b.x, b.z, b.rot, 5); g.save(); g.translate(X(b.x), Y(b.z)); g.rotate(r); const q = [-b.w * k / 2, -b.d * k / 2, b.w * k, b.d * k]; g.save(); g.beginPath(); g.rect(...q); g.restore(); g.setTransform(this.d, 0, 0, this.d, 0, 0); g.fillStyle = this.patW; g.fill(); g.fillStyle = `rgba(245,243,238,${0.12 + Math.min(0.4, b.h / 40)})`; g.fill(); g.restore();
+      g.save(); g.translate(X(b.x), Y(b.z)); g.rotate(r); g.lineWidth = on ? 3 : 1.2; g.strokeStyle = on ? '#faf8f2' : '#1a1917'; if (b.y > 0.1) g.setLineDash([6, 4]); g.strokeRect(...q); g.restore();
+      if (Math.max(b.w, b.d) * k > 46) { this.tag(g, X(b.x), Y(b.z), `${fmt(b.h)} m`, '#1a1917', 'rgba(226,223,215,.85)'); }
+    }
+    for (const s of m.systems) this.drawSys(g, s, sel && sel.id === s.id);
+    // colocación en curso
+    const P = this.placing; if (P) { const q = P.pts, c = this.mouse; g.strokeStyle = '#faf8f2'; g.lineWidth = 2; g.setLineDash([7, 5]); g.beginPath(); q.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p.x), Y(p.z))); if (q.length) g.lineTo(X(this.snap(c.x)), Y(this.snap(c.z))); g.stroke(); g.setLineDash([]); q.forEach((p, i) => { g.fillStyle = i ? '#d9d6ce' : '#1a1917'; g.strokeStyle = '#faf8f2'; g.beginPath(); g.arc(X(p.x), Y(p.z), i ? 7 : 9, 0, 7); g.fill(); g.stroke(); }); }
+    // oyente
+    const l = this.lpos(), a = this.lis ? this.lis.yaw : rad(L.dir), on = sel && sel.kind === 'listener', z = Math.max(9, 0.45 * k); g.save(); g.translate(X(l.x), Y(l.z)); g.rotate(a); g.fillStyle = 'rgba(250,248,242,.5)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, z * 3.2, -Math.PI / 2 - 0.62, -Math.PI / 2 + 0.62); g.fill();
+    g.fillStyle = '#faf8f2'; g.strokeStyle = '#1a1917'; g.lineWidth = on ? 3 : 1.8; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(e * z, 0, z * 0.32, z * 0.5, 0, 0, 7); g.fill(); g.stroke(); } g.beginPath(); g.moveTo(-z * 0.3, -z * 0.8); g.lineTo(0, -z * 1.45); g.lineTo(z * 0.3, -z * 0.8); g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, z, 0, 7); g.fill(); g.stroke(); g.restore();
+    for (const q of this.handles()) { g.fillStyle = '#faf8f2'; g.strokeStyle = '#1a1917'; g.lineWidth = 2; g.beginPath(); q.t === 'rot' ? g.arc(X(q.x), Y(q.z), 7, 0, 7) : g.rect(X(q.x) - 6, Y(q.z) - 6, 12, 12); g.fill(); g.stroke(); }
+    if (!m.systems.length && !m.blocks.length && !P) { g.textAlign = 'center'; g.fillStyle = '#1a1917'; g.font = '600 20px "Barlow Semi Condensed", sans-serif'; g.fillText(matchMedia('(pointer:coarse)').matches ? 'Press and hold to place your first system' : 'Right-click to place your first system', X(0), Y(-8)); }
+  },
+  tag(g, x, y, t, c, bg) { g.font = '600 12px "Barlow Semi Condensed", sans-serif'; const w = g.measureText(t).width + 10; g.fillStyle = bg; g.fillRect(x - w / 2, y - 9, w, 18); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + 0.5); },
+  drawSys(g, s, on) {
+    const k = this.view.k, X = x => this.sx(x), Y = z => this.sy(z), P0 = s.poles[0], live = this.testing && this.motion, yst = live && this.motion.sys.get(s.id), pos = []; let path;
+    if (s.type === 1) {
+      const orb = new Set(); for (const q of s.speakers) { const r = kinematics(s, q, 343).r, key = r.toFixed(2); if (orb.has(key)) continue; orb.add(key); g.strokeStyle = on ? '#faf8f2' : 'rgba(26,25,23,.75)'; g.lineWidth = on ? 2.4 : 1.4; g.setLineDash([9, 6]); g.beginPath(); g.arc(X(P0.x), Y(P0.z), r * k, 0, 7); g.stroke(); g.setLineDash([]); g.save(); g.translate(X(P0.x), Y(P0.z) - r * k); if (s.dir < 0) g.scale(-1, 1); g.fillStyle = '#171614'; g.beginPath(); g.moveTo(8, 0); g.lineTo(-6, -7); g.lineTo(-6, 7); g.fill(); g.restore(); }
+    } else {
+      path = beltOf(s); const o = [0, 0, 0]; g.beginPath(); for (const q of path.segs) { if (q.arc) g.arc(X(q.x), Y(q.z), q.R * k, q.a0, q.a0 + q.da, q.da < 0); else { g.lineTo(X(q.a[0]), Y(q.a[2])); g.lineTo(X(q.b[0]), Y(q.b[2])); } } g.closePath();
+      if (on) { g.strokeStyle = '#faf8f2'; g.lineWidth = 7; g.stroke(); } g.strokeStyle = '#171614'; g.lineWidth = 3.4; g.stroke();
+      const st = Math.max(1.5, 22 / k), of = (yst ? yst.s : 0) % st; g.fillStyle = '#e8e5dd'; for (let q = of; q < path.len; q += st) { core.beltAt(path, q, o); g.fillRect(X(o[0]) - 1, Y(o[2]) - 1, 2, 2); }
+      // sentido de marcha
+      const sg = path.segs.filter(q => !q.arc).sort((a, b) => b.len - a.len)[0], a = Math.atan2(sg.b[2] - sg.a[2], sg.b[0] - sg.a[0]) + (s.dir < 0 ? Math.PI : 0); g.save(); g.translate(X((sg.a[0] + sg.b[0]) / 2), Y((sg.a[2] + sg.b[2]) / 2)); g.rotate(a); g.fillStyle = '#171614'; g.beginPath(); g.moveTo(9, 0); g.lineTo(-7, -8); g.lineTo(-7, 8); g.fill(); g.restore();
+    }
+    s.speakers.forEach((q, i) => {
+      const ph = i / s.speakers.length + q.phase / 360, lv = live && this.motion.spk.get(q.id); let x, z, px = P0.x, pz = P0.z;
+      if (s.type === 1) { if (lv) { x = lv.x; z = lv.z; } else { const r = kinematics(s, q, 343).r, a = ph * 2 * Math.PI; x = P0.x + r * Math.cos(a); z = P0.z + r * Math.sin(a); } }
+      else { const o = core.beltAt(path, (yst ? yst.s : 0) + ph * path.len, [0, 0, 0]); px = o[0]; pz = o[2]; x = lv ? lv.x : px; z = lv ? lv.z : pz; }
+      pos.push([x, z, q, lv]); g.strokeStyle = '#171614'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(X(px), Y(pz)); g.lineTo(X(x), Y(z)); g.stroke();
+    });
+    s.poles.forEach((p, i) => {
+      const x = X(p.x), y = Y(p.z), r = Math.max(7, 0.6 * k), act = on && this.sel.pole === p.id && s.poles.length > 1; g.fillStyle = i ? '#c9c8c5' : '#1a1917'; g.strokeStyle = on ? '#faf8f2' : i ? '#1a1917' : '#d9d6ce'; g.lineWidth = act ? 4 : 2;
+      if (i) { g.beginPath(); g.arc(x, y, r * 0.85, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1a1917'; g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
+      else { g.fillRect(x - r, y - r, 2 * r, 2 * r); g.strokeRect(x - r, y - r, 2 * r, 2 * r); g.fillStyle = '#d9d6ce'; g.beginPath(); g.arc(x, y, r * 0.42, 0, 7); g.fill(); }
+      if (on) this.tag(g, x, y - r - 13, `${fmt(p.h)} m`, '#faf8f2', '#1a1917');
+    });
+    for (const [x, z, q, lv] of pos) { const r = Math.max(6, 0.36 * k); g.globalAlpha = q.mute ? 0.35 : 1; g.fillStyle = q.color; g.strokeStyle = '#1a1917'; g.lineWidth = 1.6; g.beginPath(); g.arc(X(x), Y(z), r, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; if (on || lv) this.tag(g, X(x), Y(z) + r + 13, `${(tuned(this.m, q) * (lv ? lv.ratio : 1)).toFixed(0)} Hz`, '#1a1917', 'rgba(250,248,242,.9)'); }
+  },
+
+  // ---- inspector
+  field(label, get, set, o = {}) {
+    const lg = o.log, { min, max } = o, to = v => lg ? Math.log(v / min) / Math.log(max / min) * 1000 : v, from = v => lg ? min * Math.pow(max / min, v / 1000) : +v, id = 'f' + (uidN++), d = o.dp ?? 1;
+    const r = h('input', { type: 'range', min: lg ? 0 : min, max: lg ? 1000 : max, step: lg ? 1 : o.step || 0.1, id, 'aria-label': label }), n = h('input', { type: 'number', min, max, step: 'any', 'aria-label': `${label}${o.unit ? ' in ' + o.unit : ''}` }), note = o.note && h('output');
+    const show = skip => { const v = get(); if (skip !== r) r.value = to(v); if (skip !== n) n.value = fmt(v, d); r.style.setProperty('--p', clamp((to(v) - (lg ? 0 : min)) / ((lg ? 1000 : max) - (lg ? 0 : min)) * 100, 0, 100) + '%'); if (note) note.textContent = o.note(v); };
+    r.oninput = () => { set(+(+from(r.value)).toFixed(d + (lg ? 0 : 1))); show(r); this.touch(); this.refreshNotes(); };
+    n.oninput = () => { const v = parseFloat(n.value.replace(',', '.')); if (Number.isFinite(v)) { set(clamp(v, min, max)); show(n); this.touch(); this.refreshNotes(); } }; n.onchange = () => show();
+    this.fields.push(show); show(); return h('div', { class: 'f' }, h('label', { htmlFor: id }, label, note), h('div', { class: 'r' }, r, h('span', { class: 'n' }, n, h('i', null, o.unit || ''))));
+  },
+  color(label, get, set) { const i = h('input', { type: 'color', value: get(), oninput: () => { set(i.value); this.touch(); } }); return h('label', { class: 'f line' }, label, i); },
+  check(label, get, set, full) { const i = h('input', { type: 'checkbox', checked: get(), onchange: () => { set(i.checked); this.touch(full); } }); return h('label', { class: 'f line' }, label, i); },
+  seg(label, opts, get, set, full) { return h('div', { class: 'f' }, h('span', { class: 'lab' }, label), h('div', { class: 'seg', role: 'group', 'aria-label': label }, opts.map(([v, t]) => h('button', { 'aria-pressed': get() === v, onclick: e => { set(v); for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-pressed', b === e.currentTarget); this.touch(full); this.refreshNotes(); } }, t)))); },
+  refresh() { for (const f of this.fields) f(); this.refreshNotes(); },
+  refreshNotes() { for (const f of this.notes) f(); },
+  live(f, cls) { const e = h('p', { class: cls || 'note' }), u = () => { const t = f(); e.replaceChildren(...[].concat(t).map((x, i) => i ? h('span', null, x) : x)); e.hidden = !t.length; }; this.notes.push(u); u(); return e; },
+  sec(title, open, ...k) { const id = title; this.opened = this.opened || {}; const d = h('details', { open: this.opened[id] ?? open }, h('summary', null, title), ...k); d.addEventListener('toggle', () => this.opened[id] = d.open); return d; },
+
+  panel() {
+    this.fields = []; this.notes = []; const B = $('panel'), y = B.scrollTop, same = this.lastSel === (this.sel && this.sel.id + this.sel.kind); this.lastSel = this.sel && this.sel.id + this.sel.kind;
+    const s = this.sel, c = !s ? this.pSpace() : s.kind === 'listener' ? this.pListener() : s.kind === 'block' ? this.pBlock(this.blk()) : this.pSys(this.sys()); B.replaceChildren(...c.filter(Boolean)); B.scrollTop = same ? y : 0; this.hist();
+  },
+  head(t, sub, act = true) { return h('header', null, h('h2', null, t), sub && h('p', null, sub), act && h('div', { class: 'acts' }, h('button', { onclick: () => this.duplicate() }, 'Duplicate'), h('button', { onclick: () => this.remove() }, 'Delete'))); },
+  pSpace() {
+    const S = this.m.space, m = this.m, F = (l, k, o) => this.field(l, () => S[k], v => S[k] = v, o);
+    return [this.head('Space', 'Concrete yard, 100 × 100 m', false),
+      m.systems.length + m.blocks.length > 0 && this.sec('On the map', true, h('ul', { class: 'list' }, [...m.systems.map(s => [s.name, `${s.speakers.length} spk.`, { kind: 'sys', id: s.id, pole: s.poles[0].id }]), ...m.blocks.map(b => [b.kind === 'wall' ? 'Wall' : 'Block', `${fmt(b.w)} × ${fmt(b.h)} × ${fmt(b.d)} m`, { kind: 'block', id: b.id }])].map(([a, b, q]) => h('li', null, h('button', { onclick: () => this.select(q) }, h('span', null, a), h('span', null, b)))))),
+      this.sec('General light', true, F('Sun intensity', 'sun', { min: 0, max: 4, step: 0.05, dp: 2 }), this.color('Sun color', () => S.sunColor, v => S.sunColor = v), F('Sun direction', 'az', { min: 0, max: 360, step: 1, dp: 0, unit: '°' }), F('Sun height', 'el', { min: 5, max: 90, step: 1, dp: 0, unit: '°' }), F('Ambient light', 'amb', { min: 0, max: 2, step: 0.02, dp: 2 })),
+      this.sec('Fog', true, F('Density', 'fog', { min: 0, max: 100, step: 1, dp: 0, unit: '%' }), this.color('Color', () => S.fogColor, v => S.fogColor = v)),
+      this.sec('Enclosure and air', true, F('Wall height', 'perim', { min: 0, max: 30, step: 0.5, unit: 'm', note: v => v < 1 ? 'no walls, open field' : '' }), this.check('Concrete roof', () => S.roof, v => S.roof = v),
+        this.live(() => { const e = new core.Engine(); e.setScene({ ...compile(m), systems: [], speakers: [] }); return S.perim < 1 ? ['Open field: only the ground and your blocks reflect.'] : [`Reverberation RT60: ${e.rt[0].toFixed(1)} s at 700 Hz and ${e.rt[1].toFixed(1)} s at 9 kHz.`]; }),
+        F('Temperature', 'temp', { min: -20, max: 45, step: 0.5, unit: '°C', note: v => `c = ${core.speedOfSound(v).toFixed(1)} m/s` }), F('Humidity', 'hum', { min: 5, max: 100, step: 1, dp: 0, unit: '%' })),
+      this.sec('Mix', true, F('Master volume', 'vol', { min: 0, max: 100, step: 1, dp: 0, unit: '%' })), this.sec('Author', false, h('label', { class: 'f' }, 'Name shown in the show', h('input', { type: 'text', value: m.author, maxLength: 80, oninput: e => { m.author = e.target.value; this.touch(); } })))];
+  },
+  pListener() {
+    const L = this.m.listener, F = (l, k, o) => this.field(l, () => L[k], v => { L[k] = v; }, o);
+    return [this.head(L.mode === 'area' ? 'Listener area' : 'Listener position', L.mode === 'area' ? 'The listener walks inside this rectangle.' : 'The listener stays still and turns their head.', false),
+      this.seg('Type', [['point', 'Point'], ['area', 'Area']], () => L.mode, v => L.mode = v, true), L.mode === 'area' && F('Ancho', 'w', { min: 1, max: 100, step: 0.5, unit: 'm' }), L.mode === 'area' && F('Fondo', 'd', { min: 1, max: 100, step: 0.5, unit: 'm' }),
+      F('Ear height', 'h', { min: 0.5, max: 12, step: 0.1, unit: 'm' }), F('Facing at start', 'dir', { min: 0, max: 360, step: 1, dp: 0, unit: '°', note: v => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(v / 45) % 8] }), F('X', 'x', { min: -50, max: 50, step: 0.5, unit: 'm' }), this.field('Y', () => -L.z, v => L.z = -v, { min: -50, max: 50, step: 0.5, unit: 'm' })];
+  },
+  pBlock(b) {
+    const F = (l, k, o) => this.field(l, () => b[k], v => b[k] = v, o), M = o => ({ min: 0.2, max: 100, step: 0.1, unit: 'm', ...o });
+    return [this.head(b.kind === 'wall' ? 'Wall' : 'Block', 'Exposed concrete'), this.sec('Dimensions', true, F('Ancho', 'w', M({ log: 1 })), F('Height', 'h', M({ max: 30 })), F('Fondo', 'd', M({ log: 1 }))),
+      this.sec('Position', true, F('X', 'x', { min: -50, max: 50, step: 0.5, unit: 'm' }), this.field('Y', () => -b.z, v => b.z = -v, { min: -50, max: 50, step: 0.5, unit: 'm' }), F('Elevation', 'y', { min: 0, max: 30, step: 0.1, unit: 'm' }), F('Rotation', 'rot', { min: -180, max: 180, step: 1, dp: 0, unit: '°' })),
+      this.sec('Acoustics', true, h('table', { class: 'ac' }, h('tr', null, ['Band', '175', '700', '2600', '9000 Hz'].map(t => h('th', null, t))), h('tr', null, h('td', null, 'Absorption α'), core.ALPHA.map(a => h('td', null, a.toFixed(3)))), h('tr', null, h('td', null, 'Scattering'), core.ALPHA.map(() => h('td', null, '0.01')))), h('p', { class: 'note' }, 'Reflects like a mirror and blocks direct sound. What gets over and around it arrives diffracted, with less treble.'))];
+  },
+  pSys(s) {
+    const c = () => core.speedOfSound(this.m.space.temp), P = s.poles.find(p => p.id === this.sel.pole) || s.poles[0], i = s.poles.indexOf(P), L = P.lamp, F = (o, l, k, q) => this.field(l, () => o[k], v => o[k] = v, q);
+    return [this.head(s.name, ['', '1 pole doppler', '2 pole doppler', `${s.poles.length} pole doppler`][s.type]), this.live(() => warnings(this.m, s, c()), 'warn'),
+      this.sec('Motor', true, h('label', { class: 'f' }, 'Name', h('input', { type: 'text', value: s.name, maxLength: 40, oninput: e => { s.name = e.target.value; this.touch(); } })), F(s, 'Speed', 'rpm', { min: 0, max: s.type === 1 ? 400 : 1500, step: 1, dp: 0, unit: 'rpm' }), this.seg('Direction', s.type === 3 ? [[1, 'Forward'], [-1, 'Reverse']] : [[1, 'Clockwise'], [-1, 'Counterclockwise']], () => s.dir, v => s.dir = v), F(s, 'Spin-up', 'accel', { min: 0.1, max: 60, unit: 's', log: 1, note: () => 'to 95% of speed' }),
+        s.type > 1 && F(s, 'Pulley radius', 'pulley', { min: 0.2, max: 4, step: 0.05, dp: 2, unit: 'm' }), s.type > 1 && this.check('Rope swings', () => s.swing, v => s.swing = v),
+        this.live(() => { const q = s.speakers.map(k => kinematics(s, k, c())).sort((a, b) => b.v - a.v)[0]; if (!q) return []; const M = q.v / c(), t = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(0); return [this.m.space.volt ? `With master voltage at ${this.faderText('volt')} it runs at ${(s.rpm * busGain(this.m)).toFixed(0)} rpm.` : '', `${s.type === 1 ? 'Speaker' : 'Belt'} at ${q.v.toFixed(1)} m/s (${(q.v * 3.6).toFixed(0)} km/h). Maximum doppler: ${t(-1200 * Math.log2(1 + M))} and ${t(-1200 * Math.log2(1 - M))} cents.`, s.type === 1 ? `Actual turning radius ${q.r.toFixed(1)} m, ${q.y.toFixed(1)} m above the ground.` : `Full lap every ${q.v > 0.01 ? (beltOf(s).len / q.v).toFixed(2) + ' s' : '—'}, belt length ${beltOf(s).len.toFixed(1)} m.`].filter(Boolean); })),
+      this.sec(s.speakers.length > 1 ? `Speakers (${s.speakers.length})` : 'Speaker', true, ...s.speakers.map((k, j) => h('fieldset', null, h('legend', null, h('i', { class: 'dot', style: `background:${k.color}` }), `Speaker ${j + 1}`),
+        this.seg('Wave', WAVE_ES.map((t, v) => [v, t]), () => k.wave, v => k.wave = v), F(k, 'Frequency', 'freq', { min: 16, max: 12000, log: 1, dp: 2, unit: 'Hz', note: noteName }), this.live(() => this.m.space.tune ? [`With master frequency at ${this.faderText('tune')} it plays ${tuned(this.m, k).toFixed(1)} Hz, ${noteName(tuned(this.m, k))}.`] : []), F(k, 'Rope length', 'cord', { min: 0.3, max: 40, log: 1, dp: 2, unit: 'm' }), F(k, 'Level at 1 m', 'level', { min: 50, max: 115, step: 0.5, unit: 'dB' }), F(k, 'Phase', 'phase', { min: 0, max: 360, step: 1, dp: 0, unit: '°' }),
+        this.color('Color', () => k.color, v => k.color = v), this.check('Muted', () => k.mute, v => k.mute = v), s.speakers.length > 1 && h('button', { class: 'txt', onclick: () => { s.speakers.splice(j, 1); this.touch(true); } }, 'Remove speaker'))),
+        h('button', { class: 'wide', disabled: s.speakers.length >= 8 || this.nSpk() >= MAX_SPK, onclick: () => { const l = s.speakers[s.speakers.length - 1]; s.speakers.push({ ...l, id: uid('s'), freq: +(l.freq * 1.5).toFixed(2) }); this.touch(true); } }, 'Add speaker')),
+      this.sec(s.type === 1 ? 'Pole' : 'Poles', true, s.type > 1 && h('div', { class: 'chips' }, s.poles.map((p, j) => h('button', { 'aria-pressed': p === P, onclick: () => { this.sel.pole = p.id; this.panel(); this.dirty = true; } }, j ? String(j + 1) : '1 motor'))),
+        F(P, 'Height', 'h', { min: 1, max: 25, step: 0.1, unit: 'm' }), this.seg('Structure', [['truss', 'Truss tower'], ['post', 'Steel post']], () => P.mast, v => P.mast = v), F(P, 'X', 'x', { min: -50, max: 50, step: 0.5, unit: 'm' }), this.field('Y', () => -P.z, v => P.z = -v, { min: -50, max: 50, step: 0.5, unit: 'm' }),
+        this.check('Spotlight', () => L.on, v => L.on = v, true), L.on && this.color('Light color', () => L.color, v => L.color = v), L.on && F(L, 'Power', 'power', { min: 0, max: 2000, step: 10, dp: 0, unit: 'W' }), L.on && F(L, 'Direction', 'pan', { min: 0, max: 360, step: 1, dp: 0, unit: '°' }), L.on && F(L, 'Tilt', 'tilt', { min: -90, max: 90, step: 1, dp: 0, unit: '°' }), L.on && F(L, 'Beam angle', 'beam', { min: 5, max: 120, step: 1, dp: 0, unit: '°' }),
+        s.type === 3 && h('div', { class: 'acts' }, h('button', { onclick: () => this.insertPole() }, 'Add pole'), h('button', { disabled: i === 0 || s.poles.length < 4, onclick: () => { s.poles.splice(i, 1); this.sel.pole = s.poles[0].id; this.touch(true); } }, 'Remove this pole')))];
+  }
+};
+// mantiene al oyente en su zona y fuera de muros y poles
+function boundListener(m, l) {
+  const L = m.listener; if (L.mode === 'point') { l.x = L.x; l.z = L.z; return; }
+  const r = 0.4, lim = 50 - (m.space.perim >= 1 ? 1.2 : 0), box = () => { l.x = clamp(l.x, Math.max(-lim, L.x - L.w / 2), Math.min(lim, L.x + L.w / 2)); l.z = clamp(l.z, Math.max(-lim, L.z - L.d / 2), Math.min(lim, L.z + L.d / 2)); }; box();
+  for (const b of m.blocks) if (b.y < L.h + 0.1 && b.y + b.h > 0.3) { const c = Math.cos(rad(b.rot)), n = Math.sin(rad(b.rot)), dx = l.x - b.x, dz = l.z - b.z; let u = dx * c + dz * n, v = -dx * n + dz * c; const a = b.w / 2 + r - Math.abs(u), e = b.d / 2 + r - Math.abs(v); if (a > 0 && e > 0) { if (a < e) u += (u < 0 ? -a : a); else v += (v < 0 ? -e : e); l.x = b.x + u * c - v * n; l.z = b.z + u * n + v * c; } }
+  for (const s of m.systems) for (const p of s.poles) { const dx = l.x - p.x, dz = l.z - p.z, d = Math.hypot(dx, dz) || 1e-3; if (d < 1.35) { l.x = p.x + dx / d * 1.35; l.z = p.z + dz / d * 1.35; } }
+  box();
+}
+</script>
+<script>
+/* ============================================================================
+   MENÚ, ARCHIVOS Y SHOW
+   ========================================================================== */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let view = 'menu';
+function go(v) { view = v; for (const id of ['menu', 'app', 'show']) $(id).hidden = id !== v; }
+function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 4200); }
+
+// ---- archivos
+const slug = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'piece';
+async function download(name, text) {
+  if (window.claude && window.claude.use) {
+    const d = await window.claude.use('downloads');
+    if (d) { try { await d.save({ filename: name, data: text }); return true; } catch (e) { toast('The file was not saved. Try again and accept the download.'); return false; } }
+    if (window.top !== window) { toast('This view does not allow downloads.'); return false; }
+  }
+  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+}
+const pack = kind => JSON.stringify({ ...comp.m, kind }, null, 1);
+async function saveSession() { if (await download(slug(comp.m.title) + '.doppler.json', pack('session'))) toast('Session saved. Open it from the menu with Composer open session.'); }
+async function exportShow() { if (!comp.m.systems.length) return toast('Place a doppler system on the map first.'); if (await download(slug(comp.m.title) + '.dopplershow.json', pack('show'))) toast('Show exported. Listeners open it from the menu with Open show.'); }
+let want = 'session';
+function pick(kind) { want = kind; $('file').value = ''; $('file').click(); }
+async function readFile(f) {
+  if (!f) return; let m;
+  try { if (f.size > 4e6) throw 0; m = parseModel(JSON.parse(await f.text())); } catch (e) { return toast(e && e.message && !(e instanceof SyntaxError) ? e.message : 'That file cannot be read. It must be a Doppler Music .json.'); }
+  if (want === 'session' && m.kind === 'show') { if (view === 'app') return toast('That file is a show, not a session. Open it from the menu.'); return startShow(m, 'menu'); }
+  if (want === 'show') return startShow(m, 'menu');
+  if (comp.testing) await comp.test(); compose(m);
+}
+
+// ---- menú: el título sufre el Doppler. Una fuente lo recorre: comprime las letras por delante y estira las de detrás.
+const word = (id, t) => { $(id).replaceChildren(...[...t].map(c => h('span', { 'aria-hidden': 'true' }, c))); return [...$(id).children]; };
+const W1 = word('w1', 'DOPPLER'), W2 = word('w2', 'MUSIC');
+function warp(t) {
+  const P = 9, w = 2 * Math.PI / P, s = 0.5 + 0.62 * Math.sin(w * t), v = Math.cos(w * t);
+  for (const [L, o] of [[W1, 0], [W2, 0.12]]) L.forEach((e, i) => { const u = (i + 0.5) / L.length, d = (u - s - o) * 3.4, k = v * Math.sin(Math.atan(d * 1.8)) * Math.exp(-d * d * 0.12), wd = Math.round(100 - 50 * k); if (e._w !== wd) { e._w = wd; e.style.fontVariationSettings = `"wdth" ${wd}, "wght" 850`; } });
+}
+let bg = null, bgBusy = false;
+async function background() {
+  if (bg || bgBusy) return; bgBusy = true;
+  try {
+    await loadThree(); await new Promise(r => setTimeout(r, 30)); if (view !== 'menu') return;
+    const m = demoModel(); m.title = 'Untitled'; const S = new Space3D($('bg'), m), M = new Motion(m).silent(); bg = { S, M, t: 0 }; $('bg').classList.add('in');
+  } catch (e) { console.warn('Sin fondo 3D:', e); } finally { bgBusy = false; }
+}
+function killBg() { if (bg) { bg.S.dispose(); bg = null; const c = $('bg'), n = c.cloneNode(); n.classList.remove('in'); c.replaceWith(n); } }
+function menu() { go('menu'); let a = null; try { a = localStorage.getItem('doppler-music'); } catch { /* */ } let ok = false; try { ok = a && (JSON.parse(a).systems.length || JSON.parse(a).blocks.length); } catch { /* */ } $('recover').hidden = !ok; background(); }
+function compose(m) { m.kind = 'session'; killBg(); go('app'); comp.open(m); }
+
+// ---- SHOW
+const show = {
+  S: null,
+  async open(model, from) {
+    this.model = model; this.from = from; killBg(); go('show'); $('veil').hidden = false; $('veil').classList.remove('out'); $('stitle').textContent = model.title; $('sauthor').textContent = model.author; $('enter').hidden = true; $('sload').hidden = false; $('sload').textContent = 'Building the installation…'; $('smode').textContent = model.listener.mode === 'area' ? 'Walk with WASD or the arrow keys. Look with the mouse. Shift to run.' : 'You listen from a fixed point. Turn your head with the mouse.';
+    try {
+      await loadThree(); try { await Promise.all([document.fonts.load('800 80px Anybody'), document.fonts.load('700 80px "Barlow Semi Condensed"')]); } catch { /* */ } await new Promise(r => setTimeout(r, 40)); if (view !== 'show') return;
+      this.S = new Space3D($('stage'), model, { tape: true });
+    } catch (e) { console.error(e); $('sload').textContent = THREE ? 'This browser cannot show 3D graphics (WebGL 2).' : 'three.js could not load. Check your internet connection and enter again.'; return; }
+    const L = model.listener; this.p = { x: L.x, z: L.z }; boundListener(model, this.p); this.yaw = rad(L.dir); this.pitch = 0; this.keys = new Set(); this.pad = [0, 0]; this.live = false; this.M = new Motion(model); this.M.silent();
+    $('sload').hidden = true; $('enter').hidden = false; this.frame(0.016); if (from === 'app') this.enter(); else $('enter').focus();
+  },
+  pose() { return { x: this.p.x, y: this.model.listener.h, z: this.p.z, yaw: this.yaw, pitch: this.pitch }; },
+  async enter() {
+    if (this.live) return; this.live = true; $('veil').classList.add('out'); setTimeout(() => $('veil').hidden = this.live, 700); this.lock();
+    try { await audio.start(this.model, this.pose()); this.M = new Motion(this.model); } catch (e) { toast('The browser could not start audio: ' + e.message); }
+    this.wake();
+  },
+  lock() { if (matchMedia('(pointer:coarse)').matches) return; try { const r = $('stage').requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch { /* se mira arrastrando */ } },
+  wake() { $('hud').classList.remove('idle'); clearTimeout(this.ht); this.ht = setTimeout(() => $('hud').classList.add('idle'), 4000); },
+  close() { audio.stop(); this.live = false; clearTimeout(this.ht); if (document.pointerLockElement) document.exitPointerLock(); if (document.fullscreenElement) document.exitFullscreen(); if (this.S) { this.S.dispose(); this.S = null; } const c = $('stage'), n = c.cloneNode(); c.replaceWith(n); this.bind(); if (this.from === 'app') { go('app'); comp.resize(); } else menu(); },
+  look(dx, dy) { this.yaw += dx; this.pitch = clamp(this.pitch - dy, -1.45, 1.45); },
+  bind() {
+    const c = $('stage'); let d = null;
+    c.addEventListener('pointerdown', e => { d = [e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { /* */ } });
+    c.addEventListener('pointermove', e => { if (document.pointerLockElement === c) this.look(e.movementX * 0.0022, e.movementY * 0.0022); else if (d) { this.look((d[0] - e.clientX) * 0.0045, (d[1] - e.clientY) * 0.0045); d = [e.clientX, e.clientY]; } this.wake(); });
+    c.addEventListener('pointerup', e => { d = null; if (e.pointerType === 'mouse' && document.pointerLockElement !== c) this.lock(); }); c.addEventListener('pointercancel', () => d = null);
+  },
+  key(e, down) {
+    const k = e.key.toLowerCase(); if (!down) { this.keys.delete(k); return; }
+    if (k === 'escape' && !document.pointerLockElement) return this.close(); if (k === 'f') return this.full();
+    if (['w', 'a', 's', 'd', 'q', 'e', 'shift', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { this.keys.add(k); if (k !== 'shift') e.preventDefault(); }
+  },
+  full() { if (document.fullscreenElement) document.exitFullscreen(); else { const r = $('show').requestFullscreen && $('show').requestFullscreen(); r && r.catch(() => toast('This view does not allow full screen.')); } },
+  frame(dt) {
+    if (!this.S) return; const K = this.keys, has = (...k) => k.some(q => K.has(q)) ? 1 : 0;
+    if (this.live) {
+      this.look((has('e') - has('q')) * 1.6 * dt, 0);
+      if (this.model.listener.mode === 'area') {
+        let f = has('w', 'arrowup') - has('s', 'arrowdown') + this.pad[1], r = has('d', 'arrowright') - has('a', 'arrowleft') + this.pad[0]; const n = Math.hypot(f, r);
+        if (n > 0) { const v = (K.has('shift') ? 5 : 1.8) * dt / Math.max(1, n), s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.p.x += (s * f + c * r) * v; this.p.z += (-c * f + s * r) * v; boundListener(this.model, this.p); }
+      }
+      audio.listener(this.pose());
+    }
+    const c = this.S.cam, q = this.cp || (this.cp = {}), H = this.model.listener.h, s = this.live ? 1 - Math.exp(-dt * 18) : 1; q.x = s === 1 ? this.p.x : q.x + (this.p.x - q.x) * s; q.z = s === 1 ? this.p.z : q.z + (this.p.z - q.z) * s;
+    c.position.set(q.x, H, q.z); c.rotation.set(this.pitch, -this.yaw, 0); this.S.frame(this.M.update(dt), dt);
+  }
+};
+function startShow(m, from) { return show.open(m, from); }
+
+// ---- enlaces de la interfaz
+$('empty').onclick = () => compose(newModel());
+$('random').onclick = () => compose(randomModel());
+$('shuffle').onclick = () => comp.shuffle();
+$('session').onclick = () => pick('session');
+$('oshow').onclick = () => pick('show');
+$('demo').onclick = () => startShow(demoModel(), 'menu');
+$('demoedit').onclick = () => compose(demoModel());
+$('recover').onclick = () => { try { compose(parseModel(JSON.parse(localStorage.getItem('doppler-music')))); } catch { toast('The session could not be recovered.'); } };
+$('file').onchange = e => readFile(e.target.files[0]);
+$('home').onclick = async () => { if (comp.testing) await comp.test(); comp.keep(); menu(); };
+$('title').oninput = e => { comp.m.title = e.target.value || 'Untitled'; comp.touch(); };
+$('undo').onclick = () => comp.travel(comp.undo, comp.redo); $('redo').onclick = () => comp.travel(comp.redo, comp.undo);
+$('open').onclick = () => pick('session'); $('save').onclick = saveSession; $('export').onclick = exportShow; $('test').onclick = () => comp.test();
+$('goshow').onclick = async () => { if (!comp.m.systems.length) return toast('Place a doppler system on the map first.'); if (comp.testing) await comp.test(); comp.keep(); startShow(parseModel(JSON.parse(JSON.stringify(comp.m))), 'app'); };
+$('add').onclick = () => { comp.select(null); comp.menu(comp.w / 2 - 120, comp.hh / 2 - 160, null); }; $('add').addEventListener('pointerdown', e => e.stopPropagation());
+$('zin').onclick = () => comp.zoom(1.4); $('zout').onclick = () => comp.zoom(1 / 1.4); $('zfit').onclick = () => comp.fit();
+$('grip').onclick = () => $('app').classList.toggle('sheet');
+$('enter').onclick = () => show.enter(); $('sback').onclick = $('exit').onclick = () => show.close(); $('fullb').onclick = () => show.full();
+for (const b of document.querySelectorAll('#pad button')) { const v = b.dataset.v.split(',').map(Number), set = on => () => { show.pad = on ? v : [0, 0]; }; b.addEventListener('pointerdown', set(1)); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, set(0)); b.addEventListener('contextmenu', e => e.preventDefault()); }
+addEventListener('keydown', e => view === 'app' ? comp.key(e, true) : view === 'show' && show.key(e, true));
+addEventListener('keyup', e => view === 'app' ? comp.key(e, false) : view === 'show' && show.keys && show.key(e, false));
+addEventListener('blur', () => { comp.keys.clear(); show.keys && show.keys.clear(); });
+addEventListener('resize', () => { if (view === 'app') comp.resize(); if (show.S) show.S.resize(); if (bg) bg.S.resize(); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (view === 'show') return; want = 'session'; readFile(e.dataTransfer.files[0]); });
+comp.bind(); show.bind(); new ResizeObserver(() => view === 'app' && comp.resize()).observe($('map').parentElement);
+document.documentElement.style.setProperty('--concrete', `url(${concrete('plain', 512).color.toDataURL('image/jpeg', 0.85)})`);
+
+let tp = performance.now();
+requestAnimationFrame(function loop(now) {
+  const dt = clamp((now - tp) / 1000, 0.001, 0.1); tp = now;
+  if (view === 'menu') {
+    if (!calm) warp(now / 1000);
+    if (bg) { bg.t += calm ? 0 : dt; const c = bg.S.cam, a = Math.sin(bg.t * 0.05) * 0.16; c.position.set(-3 + a * 9, 1.25, 24); c.rotation.set(0.13, 0.02 + a, 0); if (!calm || !bg.once) { bg.S.frame(bg.M.update(calm ? 0 : dt), dt); bg.once = true; } }
+  } else if (view === 'app') comp.tick(dt); else show.frame(dt);
+  requestAnimationFrame(loop);
+});
+warp(1.4);
+// si una versión nueva recarga la página, se retoma la sesión abierta
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => view === 'app' ? { m: comp.m } : {});
+const boot = d => { try { if (d && d.m) return compose(parseModel(d.m)); } catch { /* */ } menu(); };
+hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
+</script>
+</body></html>
