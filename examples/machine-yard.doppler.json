@@ -31,7 +31,7 @@
  },
  "systems": [
   {
-   "id": "m2n2gvdn",
+   "id": "m5l89c2e",
    "type": 1,
    "name": "Low propeller",
    "rpm": 42,
@@ -39,9 +39,10 @@
    "accel": 6,
    "pulley": 0.6,
    "swing": true,
+   "fixed": false,
    "poles": [
     {
-     "id": "p2n2gvdo",
+     "id": "p5l89c2f",
      "x": -13,
      "z": 2,
      "h": 8,
@@ -58,7 +59,7 @@
    ],
    "speakers": [
     {
-     "id": "s2n2gvdq",
+     "id": "s5l89c2h",
      "wave": 2,
      "freq": 110,
      "level": 88,
@@ -68,7 +69,7 @@
      "mute": false
     },
     {
-     "id": "s2n2gvdr",
+     "id": "s5l89c2i",
      "wave": 1,
      "freq": 165,
      "level": 92,
@@ -80,7 +81,7 @@
    ]
   },
   {
-   "id": "m2n2gvds",
+   "id": "m5l89c2j",
    "type": 2,
    "name": "Cable car",
    "rpm": 330,
@@ -88,9 +89,10 @@
    "accel": 5,
    "pulley": 0.7,
    "swing": true,
+   "fixed": false,
    "poles": [
     {
-     "id": "p2n2gwdt",
+     "id": "p5l89c2k",
      "x": 4,
      "z": -10,
      "h": 5,
@@ -105,7 +107,7 @@
      }
     },
     {
-     "id": "p2n2gwdu",
+     "id": "p5l89c2l",
      "x": 40,
      "z": 5,
      "h": 9,
@@ -122,7 +124,7 @@
    ],
    "speakers": [
     {
-     "id": "s2n2gwdw",
+     "id": "s5l89c2n",
      "wave": 1,
      "freq": 440,
      "level": 96,
@@ -134,7 +136,7 @@
    ]
   },
   {
-   "id": "m2n2gwdx",
+   "id": "m5l89c2o",
    "type": 3,
    "name": "Circuit",
    "rpm": 260,
@@ -142,9 +144,10 @@
    "accel": 8,
    "pulley": 0.9,
    "swing": true,
+   "fixed": false,
    "poles": [
     {
-     "id": "p2n2gwdy",
+     "id": "p5l89c2p",
      "x": -38,
      "z": -30,
      "h": 9,
@@ -159,7 +162,7 @@
      }
     },
     {
-     "id": "p2n2gwdz",
+     "id": "p5l89c2q",
      "x": 22,
      "z": -34,
      "h": 7,
@@ -174,7 +177,7 @@
      }
     },
     {
-     "id": "p2n2gwe0",
+     "id": "p5l89c2r",
      "x": 30,
      "z": -18,
      "h": 6,
@@ -189,7 +192,7 @@
      }
     },
     {
-     "id": "p2n2gwe1",
+     "id": "p5l89c2s",
      "x": -6,
      "z": -22,
      "h": 10,
@@ -204,7 +207,7 @@
      }
     },
     {
-     "id": "p2n2gwe2",
+     "id": "p5l89c2t",
      "x": -34,
      "z": -12,
      "h": 7,
@@ -221,7 +224,7 @@
    ],
    "speakers": [
     {
-     "id": "s2n2gwe4",
+     "id": "s5l89c2v",
      "wave": 0,
      "freq": 329.63,
      "level": 100,
@@ -231,7 +234,7 @@
      "mute": false
     },
     {
-     "id": "s2n2gwe5",
+     "id": "s5l89c2w",
      "wave": 1,
      "freq": 659.26,
      "level": 96,
@@ -245,7 +248,7 @@
  ],
  "blocks": [
   {
-   "id": "b2n2gwe6",
+   "id": "b5l89c2x",
    "kind": "wall",
    "x": 19,
    "z": 7,
@@ -256,7 +259,7 @@
    "rot": 24
   },
   {
-   "id": "b2n2gwe7",
+   "id": "b5l89c2y",
    "kind": "block",
    "x": -30,
    "z": 14,
@@ -267,7 +270,7 @@
    "rot": 12
   },
   {
-   "id": "b2n2gwe8",
+   "id": "b5l89d2z",
    "kind": "block",
    "x": 25,
    "z": 24,
@@ -278,7 +281,7 @@
    "rot": -20
   },
   {
-   "id": "b2n2gwe9",
+   "id": "b5l89d30",
    "kind": "wall",
    "x": -24,
    "z": -4,
@@ -289,7 +292,7 @@
    "rot": 8
   },
   {
-   "id": "b2n2gwea",
+   "id": "b5l89d31",
    "kind": "block",
    "x": 34,
    "z": -28,
@@ -300,7 +303,7 @@
    "rot": 0
   },
   {
-   "id": "b2n2gweb",
+   "id": "b5l89d32",
    "kind": "block",
    "x": -42,
    "z": 34,

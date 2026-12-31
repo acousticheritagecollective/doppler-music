@@ -97,7 +97,7 @@ fieldset{border:0;margin:0 0 14px;padding:0}fieldset+fieldset{border-top:1px sol
 @media(max-width:760px){#app{grid-template:auto minmax(0,1fr) 46px/minmax(0,1fr);transition:grid-template-rows .2s}#app.sheet{grid-template-rows:auto minmax(0,1fr) 48vh}aside{border-left:0;border-top:3px solid var(--ink)}#grip{display:block;min-height:43px;font-weight:700;background:var(--ink);color:var(--lime)}#coord{display:none}.tools button{height:44px}}
 </style>
 <div id="app" hidden>
-  <div class="bar"><button id="home" aria-label="Back to menu">DOPPLER<br>MUSIC</button><input id="title" aria-label="Piece title" maxlength="80" spellcheck="false"><button id="undo">Undo</button><button id="redo">Redo</button><span class="sp"></span><button id="shuffle">Random</button><button id="open">Open</button><button id="save">Save session</button><button id="export">Export show</button><button id="test" aria-pressed="false">TEST</button><button id="goshow">SHOW</button></div>
+  <div class="bar"><button id="home" aria-label="Back to menu">DOPPLER<br>MUSIC</button><input id="title" aria-label="Piece title" maxlength="80" spellcheck="false"><button id="undo">Undo</button><button id="redo">Redo</button><span class="sp"></span><button id="new">New</button><button id="shuffle">Random</button><button id="open">Open</button><button id="save">Save session</button><button id="export">Export show</button><button id="test" aria-pressed="false">TEST</button><button id="goshow">SHOW</button></div>
   <div class="stage">
     <canvas id="map" tabindex="0" aria-label="Map of the yard, 100 by 100 meters"></canvas>
     <div class="tools"><button id="add">Add</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit all</button></div>
@@ -150,7 +150,7 @@ function dopplerCore(fs) {
   const XOVER = [350, 1400, 5000];               // cruces
   const ALPHA = [0.02, 0.03, 0.035, 0.07];       // absorción, hormigón visto rugoso
   const SCATTER = 0.01;
-  const MAXMACH = 0.85, HEAD = 0.0875, HUB = 0.35, SPK_R = 0.32;
+  const MAXMACH = 0.85, HEAD = 0.0875, HUB = 0.35, SPK_R = 0.32, FIX = 0.55;   // FIX: altura del altavoz fijado sobre la correa
   const REFL = ALPHA.map(a => Math.sqrt((1 - a) * (1 - SCATTER)));
   const SLOTS = 14;
 
@@ -275,7 +275,7 @@ function dopplerCore(fs) {
       const old = new Map(this.sys.map(s => [s.id, s]));
       this.sys = sc.systems.map(s => {
         const o = old.get(s.id) || { id: s.id, ang: 0, om: 0, s: 0 };
-        o.type = s.type; o.accel = Math.max(0.02, s.accel); o.R = s.pulley; o.swing = s.swing; o.want = s.rpm * TAU / 60;
+        o.type = s.type; o.accel = Math.max(0.02, s.accel); o.R = s.pulley; o.swing = s.swing; o.fixed = s.fixed; o.want = s.rpm * TAU / 60;
         o.poles = s.poles;
         if (s.type > 1) { const L0 = o.path ? o.path.len : 0; o.path = beltPath(s.poles, s.pulley); if (L0) o.s *= o.path.len / L0; }
         return o;
@@ -365,8 +365,17 @@ function dopplerCore(fs) {
         o.x = P.x + c.r * Math.cos(th); o.y = c.y; o.z = P.z + c.r * Math.sin(th);
       } else {
         const p = beltAt(s.path, s.s + o.phase * s.path.len, this.pv || (this.pv = [0, 0, 0])), L = o.cord;
-        if (init || !s.swing) { o.x = p[0]; o.y = Math.max(SPK_R, p[1] - L); o.z = p[2]; if (init) { o.vx = o.vy = o.vz = 0; } }
+        const mode = s.fixed ? 2 : s.swing ? 1 : 0;
+        if (init || mode !== 1) {
+          // fijo a la correa, o cuerda sin balanceo. Al cambiar de montaje en marcha se llega sin salto
+          const ty = s.fixed ? p[1] + FIX : Math.max(SPK_R, p[1] - L);
+          if (init) { o.kx = o.ky = o.kz = o.vx = o.vy = o.vz = 0; }
+          else if (mode !== o.mode) { o.kx = o.x - p[0]; o.ky = o.y - ty; o.kz = o.z - p[2]; }
+          const k = Math.exp(-DT / 0.12); o.kx *= k; o.ky *= k; o.kz *= k;
+          o.x = p[0] + o.kx; o.y = ty + o.ky; o.z = p[2] + o.kz; o.mode = mode;
+        }
         else {
+          o.mode = 1;
           // masa de 1 kg, esfera de 0.2 m (Cd 0.47) colgada de una cuerda inextensible
           const v = Math.hypot(o.vx, o.vy, o.vz), k = 0.0089 * v * DT, damp = 1 / (1 + k + 0.15 * DT);
           let nx = o.x + o.vx * damp * DT, ny = o.y + (o.vy * damp - G * DT) * DT, nz = o.z + o.vz * damp * DT;
@@ -659,7 +668,7 @@ function dopplerCore(fs) {
   function newSlot() { return { key: 0, f: [], t: 0, pc: 0, env: 0, want: 0, fresh: 1, g: [1, 1, 1, 1], gT: [1, 1, 1, 1], d: 0, dT: 0, e: 0, eT: 0, edge: null, ear: [newEar(), newEar()] }; }
   function resetSlot(s, key, f) { s.key = key; s.f = f; s.env = 0; s.fresh = 1; s.d = s.dT = s.e = s.eT = 0; s.edge = null; for (const e of s.ear) { e.l[0] = e.l[1] = e.l[2] = 0; } }
 
-  return { Engine, speedOfSound, airAlpha, conePose, beltPath, beltAt, HUB, SPK_R, MAXMACH, ALPHA };
+  return { Engine, speedOfSound, airAlpha, conePose, beltPath, beltAt, HUB, SPK_R, FIX, MAXMACH, ALPHA };
 }
 </script>
 <script>
@@ -681,7 +690,7 @@ const rad = d => d * Math.PI / 180;
 const newPole = (x, z, h = 7) => ({ id: uid('p'), x, z, h, mast: 'truss', lamp: { on: false, color: '#ffd9a8', power: 400, pan: 180, tilt: -35, beam: 40 } });
 const newSpeaker = (freq = 220, cord = 5) => ({ id: uid('s'), wave: 0, freq, level: 94, cord, phase: 0, color: RED, mute: false });
 function newSystem(type, pts) {
-  const s = { id: uid('m'), type, name: ['', '1 pole', '2 poles', 'Circuit'][type], rpm: type === 1 ? 60 : 240, dir: 1, accel: 4, pulley: 0.6, swing: true, poles: pts.map(p => newPole(p.x, p.z)), speakers: [newSpeaker(type === 1 ? 220 : 330, type === 1 ? 5 : 1.5)] };
+  const s = { id: uid('m'), type, name: ['', '1 pole', '2 poles', 'Circuit'][type], rpm: type === 1 ? 60 : 240, dir: 1, accel: 4, pulley: 0.6, swing: true, fixed: false, poles: pts.map(p => newPole(p.x, p.z)), speakers: [newSpeaker(type === 1 ? 220 : 330, type === 1 ? 5 : 1.5)] };
   s.poles.forEach((p, i) => { if (i) p.mast = 'post'; });
   return s;
 }
@@ -719,7 +728,7 @@ function parseModel(o) {
     });
     if (poles.length < (type === 1 ? 1 : 2)) continue;
     const speakers = arr(y.speakers, 8).filter(() => ns++ < MAX_SPK).map(k => ({ id: uid('s'), wave: num(k.wave | 0, 0, 3, 0), freq: num(k.freq, 16, 12000, 220), level: num(k.level, 50, 115, 94), cord: num(k.cord, 0.3, 40, 5), phase: num(k.phase, 0, 360, 0), color: col(k.color, RED), mute: !!k.mute }));
-    m.systems.push({ id: uid('m'), type, name: str(y.name, 40, 'System'), rpm: num(y.rpm, 0, 3000, 60), dir: y.dir === -1 ? -1 : 1, accel: num(y.accel, 0.1, 60, 4), pulley: num(y.pulley, 0.2, 4, 0.6), swing: y.swing !== false, poles, speakers });
+    m.systems.push({ id: uid('m'), type, name: str(y.name, 40, 'System'), rpm: num(y.rpm, 0, 3000, 60), dir: y.dir === -1 ? -1 : 1, accel: num(y.accel, 0.1, 60, 4), pulley: num(y.pulley, 0.2, 4, 0.6), swing: y.swing !== false, fixed: type > 1 && y.fixed === true, poles, speakers });
   }
   for (const b of arr(o.blocks, MAX_BLK)) m.blocks.push({ id: uid('b'), kind: b.kind === 'wall' ? 'wall' : 'block', x: num(b.x, -50, 50, 0), z: num(b.z, -50, 50, 0), y: num(b.y, 0, 30, 0), w: num(b.w, 0.2, 100, 4), h: num(b.h, 0.2, 30, 4), d: num(b.d, 0.2, 100, 4), rot: num(b.rot, -360, 360, 0) });
   return m;
@@ -735,7 +744,7 @@ function compile(m) {
   const S = m.space;
   return {
     temp: S.temp, hum: S.hum, vol: Math.pow(S.vol / 70, 2) * 1.6, room: { perim: S.perim >= 1 ? S.perim : 0, roof: S.roof && S.perim >= 1 },
-    systems: m.systems.map(s => ({ id: s.id, type: s.type, rpm: s.rpm * s.dir * busGain(m), accel: s.accel, pulley: s.pulley, swing: s.swing, poles: s.poles.map(p => ({ x: p.x, y: p.h + TOP, z: p.z })) })),
+    systems: m.systems.map(s => ({ id: s.id, type: s.type, rpm: s.rpm * s.dir * busGain(m), accel: s.accel, pulley: s.pulley, swing: s.swing, fixed: s.type > 1 && !!s.fixed, poles: s.poles.map(p => ({ x: p.x, y: p.h + TOP, z: p.z })) })),
     speakers: m.systems.flatMap(s => s.speakers.map((k, i) => ({ id: k.id, sys: s.id, wave: k.wave, freq: tuned(m, k), level: k.level, cord: k.cord, mute: k.mute, phase: i / s.speakers.length + k.phase / 360 }))),
     blocks: m.blocks.map(b => ({ x: b.x, y: b.y, z: b.z, w: b.w, h: b.h, d: b.d, rot: rad(b.rot) }))
   };
@@ -749,8 +758,10 @@ function kinematics(s, k, c) {
     return { r: p.r, y: p.y, v, capped: omega(s) * (k.cord + core.HUB) > core.MAXMACH * c };
   }
   const v = omega(s) * s.pulley, lim = core.MAXMACH * 0.6 * c;
-  return { r: 0, y: s.poles[0].h + TOP - k.cord, v: Math.min(v, lim), capped: v > lim };
+  return { r: 0, y: s.poles[0].h + TOP + hang(s, k), v: Math.min(v, lim), capped: v > lim };
 }
+// altura del altavoz respecto a la correa
+const hang = (s, k) => s.fixed ? core.FIX : -k.cord;
 const beltOf = s => core.beltPath(s.poles.map(p => ({ x: p.x, y: p.h + TOP, z: p.z })), s.pulley);
 function inBlock(b, x, y, z, m = 0) {
   const c = Math.cos(rad(b.rot)), n = Math.sin(rad(b.rot)), dx = x - b.x, dz = z - b.z;
@@ -762,7 +773,7 @@ function warnings(m, s, c) {
     const q = kinematics(s, k, c), R = core.SPK_R; cap = cap || q.capped;
     const test = (x, y, z) => { if (m.space.perim >= 1 && Math.max(Math.abs(x), Math.abs(z)) > 50 - R) wall = true; for (const b of m.blocks) if (inBlock(b, x, y, z, R)) hit = true; };
     if (s.type === 1) { if (q.y <= R + 0.01) floor = true; for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36; test(s.poles[0].x + q.r * Math.cos(a), q.y, s.poles[0].z + q.r * Math.sin(a)); } }
-    else { const p = beltOf(s), o = [0, 0, 0]; for (let i = 0; i < 120; i++) { core.beltAt(p, p.len * i / 120, o); if (o[1] - k.cord < R) floor = true; test(o[0], Math.max(R, o[1] - k.cord), o[2]); } }
+    else { const p = beltOf(s), o = [0, 0, 0]; for (let i = 0; i < 120; i++) { core.beltAt(p, p.len * i / 120, o); const y = o[1] + hang(s, k); if (y < R) floor = true; test(o[0], Math.max(R, y), o[2]); } }
   }
   if (hit) out.push('The speaker passes through a block on its path.');
   if (wall) out.push('The path leaves the yard.');
@@ -900,13 +911,13 @@ function randomModel() {
     else if (type === 2) { const a = U(0, 6.283), d = U(14, 42); pts.push(c, { x: half(c.x + d * Math.cos(a)), z: half(c.z + d * Math.sin(a)) }); }
     else { const n = I(3, 6), a = U(9, 28), b = U(8, 20), o = U(0, 6.283); for (let i = 0; i < n; i++) { const t = o + (i + U(-0.22, 0.22)) / n * 6.283, q = U(0.75, 1.1); pts.push({ x: half(c.x + a * q * Math.cos(t)), z: half(c.z + b * q * Math.sin(t)) }); } }
     if (pts.some(p => Math.abs(p.x) > 44 || Math.abs(p.z) > 44)) continue;
-    const s = newSystem(type, pts); s.dir = P([1, -1]); s.accel = +U(1.5, 12).toFixed(1); s.poles.forEach(p => { p.h = half(U(5, 11)); p.mast = P(['truss', 'post']); });
+    const s = newSystem(type, pts); s.dir = P([1, -1]); s.fixed = type > 1 && !lastPick.fixed;      // cuerda y fijo se alternan s.accel = +U(1.5, 12).toFixed(1); s.poles.forEach(p => { p.h = half(U(5, 11)); p.mast = P(['truss', 'post']); });
     const n = type === 1 ? P([1, 1, 2, 2, 3]) : P([1, 1, 2]), oct = P([1, 2, 2, 4]), wave = P([0, 0, 1, 1, 2, 3]), cord = type === 1 ? U(2.5, 11) : U(0.6, 2);
     s.speakers = Array.from({ length: n }, (_, i) => { const f = root * oct * P(chord), w = R() < 0.75 ? wave : I(0, 3); return Object.assign(newSpeaker(+f.toFixed(2), +(type === 1 && R() < 0.4 ? cord * U(0.5, 1) : cord).toFixed(1)), { wave: w, level: Math.round(97 - [0, 1, 7, 6][w] - (f > 400 ? 3 : 0) + (f < 110 && w < 2 ? 6 : 0) - types.length) }); });
     const v = P([U(6, 18), U(18, 42), U(30, 70)]); s.pulley = +U(0.5, 1.2).toFixed(2); s.rpm = Math.round((type === 1 ? v / (Math.max(...s.speakers.map(k => k.cord)) + core.HUB) : Math.min(v, 45) / s.pulley) * 60 / (2 * Math.PI));
     if (spk + n > 10 || !fits(s)) continue;
     count[type] = (count[type] || 0) + 1; s.name = ['', '1 pole', '2 poles', 'Circuit'][type] + ' ' + String.fromCharCode(64 + count[type]);
-    m.systems.push(s); spk += n; break;
+    if (type > 1) lastPick.fixed = s.fixed; m.systems.push(s); spk += n; break;
   }
   // uno a tres conjuntos de objetos
   m.sets = [];
@@ -1239,7 +1250,7 @@ class Space3D {
   motor(x, h, z) {                                  // carcasa NEMA: tapa, estátor laminado, tapa
     const y = h + 0.035; this.bar(0.82, 0.18, 0.82, x, y + 0.09, z, 'cast'); this.bar(0.76, 0.34, 0.76, x, y + 0.35, z, 'dark'); this.bar(0.82, 0.18, 0.82, x, y + 0.61, z, 'cast');
     for (let i = 0; i < 6; i++) this.bar(0.775, 0.012, 0.775, x, y + 0.21 + i * 0.056, z, 'iron');
-    this.tube(x, y + 0.7, z, x, y + 0.745, z, 0.24, 'cast'); this.tube(x, y + 0.7, z, x, h + TOP + 0.22, z, 0.065, 'steel'); this.bar(0.2, 0.16, 0.3, x + 0.46, y + 0.35, z, 'cast');
+    this.tube(x, y + 0.7, z, x, y + 0.745, z, 0.24, 'cast'); this.tube(x, y + 0.7, z, x, h + TOP + 0.2, z, 0.065, 'steel'); this.bar(0.2, 0.16, 0.3, x + 0.46, y + 0.35, z, 'cast');
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) this.tube(x + a * 0.33, y + 0.7, z + b * 0.33, x + a * 0.33, y + 0.725, z + b * 0.33, 0.045, 'dark');
   }
   lamp(p) {
@@ -1313,13 +1324,13 @@ class Space3D {
     } else {
       path = beltOf(s); this.belt(s, path);
       s.poles.forEach((p, i) => {
-        if (i) { this.tube(p.x, p.h, p.z, p.x, p.h + TOP + 0.3, p.z, 0.09); this.tube(p.x, p.h, p.z, p.x, p.h + 0.5, p.z, 0.2, 'cast'); }
+        if (i) { this.tube(p.x, p.h, p.z, p.x, p.h + TOP + 0.2, p.z, 0.09); this.tube(p.x, p.h, p.z, p.x, p.h + 0.5, p.z, 0.2, 'cast'); }
         const g = this.pulley(s.pulley); g.position.set(p.x, p.h + TOP, p.z); this.scene.add(g); const sg = path.sg[i];
         this.anim.push(P => { const q = P.sys.get(s.id); if (q) g.rotation.y = -sg * q.s / s.pulley; });
       });
     }
     s.speakers.forEach((k, i) => {
-      const G = this.speaker(k), rope = this.rope(), clip = s.type > 1 ? new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.16), this.M.iron) : new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), this.M.steel); this.scene.add(clip);
+      const G = this.speaker(k), rope = this.rope(s.fixed ? 0.05 : 0.022), clip = s.type > 1 ? new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.16), this.M.iron) : new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 8, 16), this.M.steel); this.scene.add(clip);
       const N = 10, tp = new Float32Array(N * 3), tc = new Float32Array(N * 3), tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tp, 3)); tg.setAttribute('color', new THREE.BufferAttribute(tc, 3));
       const c = new THREE.Color(k.color); for (let j = 0; j < N; j++) { const f = Math.pow(1 - j / (N - 1), 1.5) * 0.7; tc.set([c.r * f, c.g * f, c.b * f], j * 3); }
       const trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); trail.frustumCulled = false; this.scene.add(trail);
@@ -1328,11 +1339,16 @@ class Space3D {
         const q = P.spk.get(k.id), y = P.sys.get(s.id); if (!q || !y) return; pos.set(q.x, q.y, q.z);
         if (s.type === 1) { const a = y.ang + ph * 2 * Math.PI; piv.set(P0.x + core.HUB * Math.cos(a), y0, P0.z + core.HUB * Math.sin(a)); }
         else { core.beltAt(path, y.s + ph * path.len, o); piv.set(o[0], o[1], o[2]); }
+        if (s.fixed && path) {                      // atornillado sobre la correa: siempre vertical, con la rejilla hacia fuera
+          const q0 = y.s + ph * path.len; core.beltAt(path, q0 - 0.02, o); const ax = o[0], az = o[2]; core.beltAt(path, q0 + 0.02, o);
+          up.set(0, 1, 0); fw.set(o[2] - az, 0, ax - o[0]).normalize();
+        } else {
         up.subVectors(piv, pos).normalize(); fw.set(-q.vx, 0, -q.vz); if (fw.lengthSq() < 0.05) fw.set(pos.x - P0.x, 0, pos.z - P0.z + 0.01);
         // la rejilla mira hacia fuera de la trayectoria
-        if (s.type === 1) fw.set(pos.x - P0.x, 0, pos.z - P0.z); rt.crossVectors(up, fw).normalize(); if (rt.lengthSq() < 0.5) rt.set(1, 0, 0); fw.crossVectors(rt, up);
+        if (s.type === 1) fw.set(pos.x - P0.x, 0, pos.z - P0.z); }
+        rt.crossVectors(up, fw).normalize(); if (rt.lengthSq() < 0.5) rt.set(1, 0, 0); fw.crossVectors(rt, up);
         mx.makeBasis(rt, up, fw); G.quaternion.setFromRotationMatrix(mx); G.position.copy(pos);
-        top.copy(pos).addScaledVector(up, core.SPK_R * 1.33); this.span(rope, top, piv); clip.position.copy(piv);
+        top.copy(pos).addScaledVector(up, core.SPK_R * (s.fixed ? -0.8 : 1.33)); this.span(rope, top, piv); clip.position.copy(piv);
         const v = Math.hypot(q.vx, q.vy, q.vz), T = clamp((v - 4) / 20, 0, 1) * 0.045;
         for (let j = 0; j < N; j++) { const t = -T * j / (N - 1); if (s.type === 1 && q.w) { const c = Math.cos(q.w * t), n = Math.sin(q.w * t), dx = q.x - P0.x, dz = q.z - P0.z; tp.set([P0.x + dx * c - dz * n, q.y, P0.z + dx * n + dz * c], j * 3); } else tp.set([q.x + q.vx * t, q.y + q.vy * t, q.z + q.vz * t], j * 3); }
         tg.attributes.position.needsUpdate = true;
@@ -1375,16 +1391,18 @@ const comp = {
     this.dirty = true; if (this.testing) { audio.scene(this.m); this.motion.setModel(this.m); this.syncListener(); }
     if (full) this.panel(); this.hist();
   },
-  save() { this.snapJ = JSON.stringify(this.m); try { localStorage.setItem('doppler-music', this.snapJ); } catch { /* sin almacenamiento */ } },
+  save() { this.snapJ = JSON.stringify(this.m); if (!this.m.systems.length && !this.m.blocks.length) return; /* un patio vacío no pisa la última sesión */ try { localStorage.setItem('doppler-music', this.snapJ); } catch { /* sin almacenamiento */ } },
   // palancas generales: voltaje de los motores y frecuencia de los altavoces. Cerca del 0 encajan en 0
   FADERS: { volt: { snap: 4, dp: 0, unit: '%' }, tune: { snap: 0.6, dp: 1, unit: ' st' } },
   fader(k, v) { if (Math.abs(v) < this.FADERS[k].snap) v = 0; if (v !== this.m.space[k]) { this.m.space[k] = v; this.touch(); this.refreshNotes(); } this.lever(); },
   faderText(k) { const v = this.m.space[k] || 0, F = this.FADERS[k]; return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), F.dp) + F.unit; },
   lever() { for (const k in this.FADERS) { const v = this.m.space[k] || 0, t = this.faderText(k); $(k).value = v; $(k).setAttribute('aria-valuetext', t); $(k + 'v').textContent = t; $(k + '0').disabled = !v; $(k).closest('.lever').classList.toggle('live', v !== 0); } },
   keep() { if (this.undo.length) this.save(); },      // abrir algo sin tocarlo no pisa la última sesión
-  // cambia la pieza entera por una al azar; se puede deshacer, y suena al momento si TEST está en marcha
-  shuffle() {
-    this.cancel(); this.m = randomModel(); $('title').value = this.m.title; this.sel = null;
+  // cambia la pieza entera (vacía o al azar); se puede deshacer, y suena al momento si TEST está en marcha
+  shuffle() { this.swap(randomModel()); },
+  async blank() { if (this.testing) await this.test(); const had = this.m.systems.length + this.m.blocks.length; this.swap(newModel()); this.fit(); if (had) toast('New piece. Undo brings back the previous one.'); },
+  swap(m) {
+    this.cancel(); this.m = m; $('title').value = this.m.title; this.sel = null;
     if (this.testing) { const L = this.m.listener; this.lis = { x: L.x, z: L.z, yaw: rad(L.dir) }; }
     this.touch(true);
   },
@@ -1639,7 +1657,7 @@ const comp = {
       else { g.fillRect(x - r, y - r, 2 * r, 2 * r); g.strokeRect(x - r, y - r, 2 * r, 2 * r); g.fillStyle = '#d9d6ce'; g.beginPath(); g.arc(x, y, r * 0.42, 0, 7); g.fill(); }
       if (on) this.tag(g, x, y - r - 13, `${fmt(p.h)} m`, '#faf8f2', '#1a1917');
     });
-    for (const [x, z, q, lv] of pos) { const r = Math.max(6, 0.36 * k); g.globalAlpha = q.mute ? 0.35 : 1; g.fillStyle = q.color; g.strokeStyle = '#1a1917'; g.lineWidth = 1.6; g.beginPath(); g.arc(X(x), Y(z), r, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; if (on || lv) this.tag(g, X(x), Y(z) + r + 13, `${(tuned(this.m, q) * (lv ? lv.ratio : 1)).toFixed(0)} Hz`, '#1a1917', 'rgba(250,248,242,.9)'); }
+    for (const [x, z, q, lv] of pos) { const r = Math.max(6, 0.36 * k); g.globalAlpha = q.mute ? 0.35 : 1; if (s.fixed) { g.fillStyle = '#faf8f2'; g.strokeStyle = '#1a1917'; g.lineWidth = 1.6; g.fillRect(X(x) - r * 1.5, Y(z) - r * 1.5, r * 3, r * 3); g.strokeRect(X(x) - r * 1.5, Y(z) - r * 1.5, r * 3, r * 3); } /* placa: va fijo a la correa */ g.fillStyle = q.color; g.strokeStyle = '#1a1917'; g.lineWidth = 1.6; g.beginPath(); g.arc(X(x), Y(z), r, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; if (on || lv) this.tag(g, X(x), Y(z) + r + 13, `${(tuned(this.m, q) * (lv ? lv.ratio : 1)).toFixed(0)} Hz`, '#1a1917', 'rgba(250,248,242,.9)'); }
   },
 
   // ---- inspector
@@ -1667,7 +1685,7 @@ const comp = {
   pSpace() {
     const S = this.m.space, m = this.m, F = (l, k, o) => this.field(l, () => S[k], v => S[k] = v, o);
     return [this.head('Space', 'Concrete yard, 100 × 100 m', false),
-      m.systems.length + m.blocks.length > 0 && this.sec('On the map', true, h('ul', { class: 'list' }, [...m.systems.map(s => [s.name, `${s.speakers.length} spk.`, { kind: 'sys', id: s.id, pole: s.poles[0].id }]), ...m.blocks.map(b => [b.kind === 'wall' ? 'Wall' : 'Block', `${fmt(b.w)} × ${fmt(b.h)} × ${fmt(b.d)} m`, { kind: 'block', id: b.id }])].map(([a, b, q]) => h('li', null, h('button', { onclick: () => this.select(q) }, h('span', null, a), h('span', null, b)))))),
+      m.systems.length + m.blocks.length > 0 && this.sec('On the map', true, h('ul', { class: 'list' }, [...m.systems.map(s => [s.name, `${s.speakers.length} spk.${s.type > 1 ? (s.fixed ? ', belt-fixed' : ', rope') : ''}`, { kind: 'sys', id: s.id, pole: s.poles[0].id }]), ...m.blocks.map(b => [b.kind === 'wall' ? 'Wall' : 'Block', `${fmt(b.w)} × ${fmt(b.h)} × ${fmt(b.d)} m`, { kind: 'block', id: b.id }])].map(([a, b, q]) => h('li', null, h('button', { onclick: () => this.select(q) }, h('span', null, a), h('span', null, b)))))),
       this.sec('General light', true, F('Sun intensity', 'sun', { min: 0, max: 4, step: 0.05, dp: 2 }), this.color('Sun color', () => S.sunColor, v => S.sunColor = v), F('Sun direction', 'az', { min: 0, max: 360, step: 1, dp: 0, unit: '°' }), F('Sun height', 'el', { min: 5, max: 90, step: 1, dp: 0, unit: '°' }), F('Ambient light', 'amb', { min: 0, max: 2, step: 0.02, dp: 2 })),
       this.sec('Fog', true, F('Density', 'fog', { min: 0, max: 100, step: 1, dp: 0, unit: '%' }), this.color('Color', () => S.fogColor, v => S.fogColor = v)),
       this.sec('Enclosure and air', true, F('Wall height', 'perim', { min: 0, max: 30, step: 0.5, unit: 'm', note: v => v < 1 ? 'no walls, open field' : '' }), this.check('Concrete roof', () => S.roof, v => S.roof = v),
@@ -1691,10 +1709,10 @@ const comp = {
     const c = () => core.speedOfSound(this.m.space.temp), P = s.poles.find(p => p.id === this.sel.pole) || s.poles[0], i = s.poles.indexOf(P), L = P.lamp, F = (o, l, k, q) => this.field(l, () => o[k], v => o[k] = v, q);
     return [this.head(s.name, ['', '1 pole doppler', '2 pole doppler', `${s.poles.length} pole doppler`][s.type]), this.live(() => warnings(this.m, s, c()), 'warn'),
       this.sec('Motor', true, h('label', { class: 'f' }, 'Name', h('input', { type: 'text', value: s.name, maxLength: 40, oninput: e => { s.name = e.target.value; this.touch(); } })), F(s, 'Speed', 'rpm', { min: 0, max: s.type === 1 ? 400 : 1500, step: 1, dp: 0, unit: 'rpm' }), this.seg('Direction', s.type === 3 ? [[1, 'Forward'], [-1, 'Reverse']] : [[1, 'Clockwise'], [-1, 'Counterclockwise']], () => s.dir, v => s.dir = v), F(s, 'Spin-up', 'accel', { min: 0.1, max: 60, unit: 's', log: 1, note: () => 'to 95% of speed' }),
-        s.type > 1 && F(s, 'Pulley radius', 'pulley', { min: 0.2, max: 4, step: 0.05, dp: 2, unit: 'm' }), s.type > 1 && this.check('Rope swings', () => s.swing, v => s.swing = v),
+        s.type > 1 && F(s, 'Pulley radius', 'pulley', { min: 0.2, max: 4, step: 0.05, dp: 2, unit: 'm' }), s.type > 1 && this.seg('Speaker mount', [[false, 'Rope'], [true, 'Belt-fixed']], () => !!s.fixed, v => s.fixed = v, true), s.type > 1 && !s.fixed && this.check('Rope swings', () => s.swing, v => s.swing = v),
         this.live(() => { const q = s.speakers.map(k => kinematics(s, k, c())).sort((a, b) => b.v - a.v)[0]; if (!q) return []; const M = q.v / c(), t = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(0); return [this.m.space.volt ? `With master voltage at ${this.faderText('volt')} it runs at ${(s.rpm * busGain(this.m)).toFixed(0)} rpm.` : '', `${s.type === 1 ? 'Speaker' : 'Belt'} at ${q.v.toFixed(1)} m/s (${(q.v * 3.6).toFixed(0)} km/h). Maximum doppler: ${t(-1200 * Math.log2(1 + M))} and ${t(-1200 * Math.log2(1 - M))} cents.`, s.type === 1 ? `Actual turning radius ${q.r.toFixed(1)} m, ${q.y.toFixed(1)} m above the ground.` : `Full lap every ${q.v > 0.01 ? (beltOf(s).len / q.v).toFixed(2) + ' s' : '—'}, belt length ${beltOf(s).len.toFixed(1)} m.`].filter(Boolean); })),
       this.sec(s.speakers.length > 1 ? `Speakers (${s.speakers.length})` : 'Speaker', true, ...s.speakers.map((k, j) => h('fieldset', null, h('legend', null, h('i', { class: 'dot', style: `background:${k.color}` }), `Speaker ${j + 1}`),
-        this.seg('Wave', WAVE_ES.map((t, v) => [v, t]), () => k.wave, v => k.wave = v), F(k, 'Frequency', 'freq', { min: 16, max: 12000, log: 1, dp: 2, unit: 'Hz', note: noteName }), this.live(() => this.m.space.tune ? [`With master frequency at ${this.faderText('tune')} it plays ${tuned(this.m, k).toFixed(1)} Hz, ${noteName(tuned(this.m, k))}.`] : []), F(k, 'Rope length', 'cord', { min: 0.3, max: 40, log: 1, dp: 2, unit: 'm' }), F(k, 'Level at 1 m', 'level', { min: 50, max: 115, step: 0.5, unit: 'dB' }), F(k, 'Phase', 'phase', { min: 0, max: 360, step: 1, dp: 0, unit: '°' }),
+        this.seg('Wave', WAVE_ES.map((t, v) => [v, t]), () => k.wave, v => k.wave = v), F(k, 'Frequency', 'freq', { min: 16, max: 12000, log: 1, dp: 2, unit: 'Hz', note: noteName }), this.live(() => this.m.space.tune ? [`With master frequency at ${this.faderText('tune')} it plays ${tuned(this.m, k).toFixed(1)} Hz, ${noteName(tuned(this.m, k))}.`] : []), !s.fixed && F(k, 'Rope length', 'cord', { min: 0.3, max: 40, log: 1, dp: 2, unit: 'm' }), F(k, 'Level at 1 m', 'level', { min: 50, max: 115, step: 0.5, unit: 'dB' }), F(k, 'Phase', 'phase', { min: 0, max: 360, step: 1, dp: 0, unit: '°' }),
         this.color('Color', () => k.color, v => k.color = v), this.check('Muted', () => k.mute, v => k.mute = v), s.speakers.length > 1 && h('button', { class: 'txt', onclick: () => { s.speakers.splice(j, 1); this.touch(true); } }, 'Remove speaker'))),
         h('button', { class: 'wide', disabled: s.speakers.length >= 8 || this.nSpk() >= MAX_SPK, onclick: () => { const l = s.speakers[s.speakers.length - 1]; s.speakers.push({ ...l, id: uid('s'), freq: +(l.freq * 1.5).toFixed(2) }); this.touch(true); } }, 'Add speaker')),
       this.sec(s.type === 1 ? 'Pole' : 'Poles', true, s.type > 1 && h('div', { class: 'chips' }, s.poles.map((p, j) => h('button', { 'aria-pressed': p === P, onclick: () => { this.sel.pole = p.id; this.panel(); this.dirty = true; } }, j ? String(j + 1) : '1 motor'))),
@@ -1816,7 +1834,7 @@ function startShow(m, from) { return show.open(m, from); }
 // ---- enlaces de la interfaz
 $('empty').onclick = () => compose(newModel());
 $('random').onclick = () => compose(randomModel());
-$('shuffle').onclick = () => comp.shuffle();
+$('shuffle').onclick = () => comp.shuffle(); $('new').onclick = () => comp.blank();
 $('session').onclick = () => pick('session');
 $('oshow').onclick = () => pick('show');
 $('demo').onclick = () => startShow(demoModel(), 'menu');

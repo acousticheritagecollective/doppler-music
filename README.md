@@ -29,9 +29,13 @@ Right-click the map to place:
 - **Concrete walls and blocks**: they reflect and block the sound.
 - **Listener position or area**: a fixed point, or a zone to walk in.
 
+On belts, the speaker can hang from a **rope**, which swings and whips at every turn, or be **belt-fixed**, which follows the belt exactly for a clean, steady doppler. Random uses both.
+
 You set the speed, direction and spin-up of each motor; the wave, frequency, level and rope length of each speaker; the height and spotlight of each pole; and the light, fog, walls, roof, temperature and humidity of the space.
 
 Two master faders act on everything at once: **Voltage** (every motor, from stopped to double speed) and **Frequency** (every speaker, ±24 semitones).
+
+**New** and **Random** in the top bar swap the whole piece at any time; Undo brings the previous one back. On the map, belt-fixed speakers sit on a white plate.
 
 **TEST** plays the piece while you edit it, with the emitted and heard frequency of each speaker.
 
@@ -68,7 +72,7 @@ Two master faders act on everything at once: **Voltage** (every motor, from stop
 
 The doppler is not a pitch effect. For every path, the engine solves when the sound now reaching the listener left the speaker, and reads the oscillator at that moment. The frequency shift follows from there.
 
-- **Motion**: conical pendulum for the propellers; a hanging mass with drag for the belts. Slow motors let the rope hang, fast ones lift it.
+- **Motion**: conical pendulum for the propellers; a hanging mass with drag for the ropes on belts, or a rigid mount on the belt itself. Slow motors let the rope hang, fast ones lift it.
 - **Reflections**: first and second order image sources, each with its own doppler. Tabulated absorption for rough concrete, scattering 0.01.
 - **Occlusion**: diffraction over and around each block (Maekawa / Kurze-Anderson), in four frequency bands.
 - **Air**: absorption by ISO 9613-1. Speed of sound from the temperature.
