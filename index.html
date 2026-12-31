@@ -34,9 +34,9 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 .slabs button:nth-child(2){background-position:0 0,120px 60px}.slabs button:nth-child(3){background-position:0 0,240px 140px}.slabs button:nth-child(4){background-position:0 0,60px 220px}
 .slabs button:hover{background-color:var(--lime);filter:brightness(1.13)}.slabs button:active{translate:0 2px}
 .slabs b{font:750 clamp(18px,1.55vw,25px)/1.02 Anybody,"Arial Black",sans-serif;font-variation-settings:"wdth" 88,"wght" 750}.slabs span{font-weight:500;max-width:34ch;line-height:1.3}
-.low{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:12px clamp(16px,2.6vw,40px);background:var(--ink)}.low button{min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:500}.low button:hover{text-decoration-thickness:3px}.low .by{margin-left:auto;font:500 19px/1.3 "Noto Sans","Arial Narrow",sans-serif;font-stretch:62.5%}
+.low{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:12px clamp(16px,2.6vw,40px);background:var(--ink)}.low button{min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:500}.low button:hover{text-decoration-thickness:3px}.low .by{margin-left:auto;font:400 14px/1.3 "Noto Sans","Arial Narrow",sans-serif;font-stretch:62.5%;letter-spacing:.03em}.low .by b{font-weight:700}
 @media(max-width:1000px){.slabs{grid-template-columns:repeat(2,minmax(0,1fr))}.slabs button{min-height:118px}}
-@media(max-width:720px){.slabs{grid-template-columns:1fr}.slabs button{min-height:0;gap:6px;padding-block:16px}.low .by{margin:0;font-size:min(18px,4.1vw)}}
+@media(max-width:720px){.slabs{grid-template-columns:1fr}.slabs button{min-height:0;gap:6px;padding-block:16px}.low .by{margin:0;font-size:min(14px,3.6vw)}}
 </style>
 <main id="menu">
   <canvas id="bg" aria-hidden="true"></canvas>
@@ -47,7 +47,7 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
     <button id="session"><b>COMPOSER OPEN SESSION</b><span>Continue a session you saved on your computer.</span></button>
     <button id="oshow"><b>OPEN SHOW</b><span>Enter and listen to a file a composer sent you.</span></button>
   </nav>
-  <div class="low"><button id="recover" hidden>Recover last session</button><button id="demo">Listen to the example piece</button><button id="demoedit">Open it in the composer</button><p class="by">A sonic compositional framework by Ɇ₥łⱠłØ ₥₳ⱤӾ (p)2026</p></div>
+  <div class="low"><button id="recover" hidden>Recover last session</button><button id="demo">Listen to the example piece</button><button id="demoedit">Open it in the composer</button><p class="by">A SONIC COMPOSITIONAL FRAMEWORK BY <b>Ɇ₥łⱠłØ ₥₳ⱤӾ</b> (P)2026</p></div>
 </main>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
